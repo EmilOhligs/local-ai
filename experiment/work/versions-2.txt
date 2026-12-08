@@ -1,0 +1,13 @@
+run: 2 (73246bd6564ff73a63bf1384da41a776bc9100a1)
+stage: machine
+runner: ubuntu24 20261129.29.1
+Python 3.12.16
+ollama: ollama version is 0.40.21
+bwrap: bubblewrap 0.9.0
+ollama==0.6.5
+pytest==9.2.0
+ruff==0.17.6
+streamlit==1.68.0
+model:
+qwen2.5-coder:7b    dae161e27b0e    4.7 GB    Less than a second ago    
+FROM /home/runner/.ollama/models/blobs/sha256-60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463
