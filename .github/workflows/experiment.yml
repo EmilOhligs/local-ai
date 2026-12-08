@@ -1,0 +1,144 @@
+# Runs the experiment on a GitHub-hosted Linux runner (see EXPERIMENT.md).
+# Starts only by hand: Actions -> experiment -> Run workflow.
+name: experiment
+
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "machine = stage 1 (model runs), revise = stage 2 (apply verdicts)"
+        type: choice
+        options: [machine, revise]
+        default: machine
+      seeds:
+        description: "Seeds, separated by spaces, e.g. 1 2 3 4 5"
+        type: string
+        default: "1"
+      tasks:
+        description: "Stage 1 only: task IDs separated by spaces, e.g. E01 (empty = all ten)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: experiment
+  cancel-in-progress: false
+
+env:
+  OLLAMA_VERSION: "0.40.21"
+  OLLAMA_NO_CLOUD: "1"
+  PYTHON_VERSION: "3.12"
+  MODEL: "qwen2.5-coder:7b"
+
+jobs:
+  run:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check inputs
+        env:
+          SEEDS: ${{ inputs.seeds }}
+          TASKS: ${{ inputs.tasks }}
+        run: |
+          [[ "$SEEDS" =~ ^[0-9]+( [0-9]+)*$ ]] || { echo "seeds: numbers separated by spaces"; exit 1; }
+          [[ -z "$TASKS" || "$TASKS" =~ ^E[0-9]{2}( E[0-9]{2})*$ ]] || { echo "tasks: IDs like E01 separated by spaces"; exit 1; }
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Install bubblewrap (sandbox for the model's code)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          # Ubuntu 24.04 blocks unprivileged user namespaces by default; bwrap needs them.
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          # Without a working sandbox the sandbox tests would be skipped and every check red: stop here.
+          python -c "import runner, sys; sys.exit(0 if runner.sandbox_available() else 'bwrap does not start')"
+
+      - name: Install and start Ollama
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/ollama.tar.zst" \
+            "https://github.com/ollama/ollama/releases/download/v${OLLAMA_VERSION}/ollama-linux-amd64.tar.zst"
+          mkdir -p "$RUNNER_TEMP/ollama"
+          tar --zstd -xf "$RUNNER_TEMP/ollama.tar.zst" -C "$RUNNER_TEMP/ollama"
+          echo "$RUNNER_TEMP/ollama/bin" >> "$GITHUB_PATH"
+          nohup "$RUNNER_TEMP/ollama/bin/ollama" serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          for _ in $(seq 1 30); do
+            curl -fs http://127.0.0.1:11434/api/version && break
+            sleep 2
+          done
+
+      - name: Pull model and record versions
+        env:
+          STAGE: ${{ inputs.stage }}
+        run: |
+          ollama pull qwen2.5-coder:7b
+          mkdir -p experiment/work
+          {
+            echo "run: ${GITHUB_RUN_NUMBER} (${GITHUB_SHA})"
+            echo "stage: ${STAGE}"
+            echo "runner: ${ImageOS:-} ${ImageVersion:-}"
+            python --version
+            echo "ollama: $(ollama --version)"
+            echo "bwrap: $(bwrap --version)"
+            python -m pip freeze | grep -iE '^(ollama|pytest|ruff|streamlit)=='
+            echo "model:"
+            ollama list | grep -F "$MODEL"
+            ollama show "$MODEL" --modelfile | grep -E '^FROM'
+          } | tee "experiment/work/versions-${GITHUB_RUN_NUMBER}.txt"
+
+      - name: Test suite (stops the run if anything fails)
+        # The publication checks only pass after the experiment, so they are left out here.
+        run: python -m pytest -q --ignore=tests/test_publication.py
+
+      - name: Run experiment.py
+        env:
+          STAGE: ${{ inputs.stage }}
+          SEEDS: ${{ inputs.seeds }}
+          TASKS: ${{ inputs.tasks }}
+        run: |
+          if [ "$STAGE" = "machine" ]; then
+            # shellcheck disable=SC2086
+            python experiment.py run --seeds $SEEDS ${TASKS:+--tasks $TASKS}
+          else
+            # shellcheck disable=SC2086
+            python experiment.py revise --seeds $SEEDS
+          fi
+
+      - name: Write results.json
+        if: always()
+        run: python experiment.py results
+
+      - name: Save results to branch experiment/run-${{ github.run_number }}
+        if: always()
+        env:
+          STAGE: ${{ inputs.stage }}
+          SEEDS: ${{ inputs.seeds }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "experiment/run-${GITHUB_RUN_NUMBER}"
+          git add experiment/work experiment/results.json
+          git commit -m "Experiment run ${GITHUB_RUN_NUMBER}: stage ${STAGE}, seeds ${SEEDS}" || echo "nothing to commit"
+          git push origin "experiment/run-${GITHUB_RUN_NUMBER}"
+
+      - name: Upload results as artifact
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: experiment-run-${{ github.run_number }}
+          path: |
+            experiment/work/
+            experiment/results.json
+            ${{ runner.temp }}/ollama.log
+          if-no-files-found: warn

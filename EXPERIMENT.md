@@ -1,0 +1,103 @@
+# Experiment: does a checking loop make a small local coding model reliable?
+
+Status: **pre-registered, not yet run.** This file is written before the first run and extended after each stage. Changes after the first run are listed under *Deviations*, never edited in silently.
+
+## Question
+
+How often does `qwen2.5-coder:7b`, running locally, solve a small, fully specified coding task correctly:
+
+- (a) in a single attempt,
+- (b) with up to three attempts that receive the machine check's error message (`FAILED: …`),
+- (c) as in (b), plus a review by a larger model (Claude) that may send the task back up to two times with concrete feedback?
+
+"Correctly" means the code passes a set of **hidden tests** that the local model never sees. The visible tests in the task are what the loop optimises against; the hidden tests measure whether the result is actually right.
+
+## Design
+
+### Tasks
+
+Ten tasks, `experiment/tasks/E01.json` to `E10.json`. Each asks for one function in one file. The tasks are small utility functions from finance and legal back-office work, written for this experiment rather than taken from a public benchmark, to reduce the chance that the model has seen them in training.
+
+| ID | Function | Domain |
+|---|---|---|
+| E01 | `iban_is_valid` | payment data |
+| E02 | `isin_is_valid` | securities identifiers |
+| E03 | `parse_amount` | German invoice amounts |
+| E04 | `round_cents` | banker's rounding |
+| E05 | `add_business_days` | deadlines |
+| E06 | `days_30e_360` | bond day count |
+| E07 | `monthly_payment` | annuity loans |
+| E08 | `split_gross` | VAT on invoices |
+| E09 | `redact_emails` | removing personal data |
+| E10 | `parse_german_date` | contract dates |
+
+### Tests
+
+- **Visible tests** (`tests` field of each task): a few cases, shown to the model as part of the task.
+- **Hidden tests** (`experiment/hidden/E01.py` …): more cases, including edge cases. Every hidden case follows from a requirement written in the task; no hidden test checks anything the task does not state.
+- **Reference solutions** (`experiment/reference/`): one per task. Before the first run, each reference solution passes `ruff check --isolated` and both test sets.
+
+### Conditions
+
+| Condition | What happens | Source in the data |
+|---|---|---|
+| (a) single attempt | first answer only | attempt 1 of the stage-1 run |
+| (b) machine feedback | up to 3 attempts, each failure fed back | final code of the stage-1 run |
+| (c) with reviewer | (b), then Claude reviews; REVISE sends it back (max. 2 rounds) | last record after stage 2 |
+
+(a) needs no separate run: it is the first attempt of (b), scored separately.
+
+### Settings
+
+- Model `qwen2.5-coder:7b` via Ollama, version pinned in the workflow; the model digest is recorded with each run.
+- Temperature 0.15, context 8,192 tokens, as in `runner.py`.
+- Python packages pinned in `requirements.txt` (among them `ruff==0.17.6`), so the rules for "green" cannot change between runs. The machine check lints only the model's file; the visible and hidden tests are not linted.
+- Seeds 1 to 5 (Ollama option `seed`). Conditions (a) and (b) use all five seeds. Condition (c) uses seed 1 only, because every review costs a manual reviewer step; this is a limitation, not a result.
+- Reviewer: Claude, following `prompts/review.md` and `CLAUDE.md`. The model version used is recorded in each verdict commit.
+
+### Metrics
+
+- Primary: share of tasks whose final code passes the hidden tests, per seed; reported as mean and standard deviation over seeds.
+- Secondary: share passing the visible tests; attempts until green; model time per attempt.
+- Model time is measured on a GitHub-hosted CPU runner. It is not comparable to a laptop with a GPU.
+
+## Setup: GitHub Actions
+
+The experiment runs on a GitHub-hosted Linux runner, so nothing has to be installed locally.
+
+1. Workflow file: `.github/workflows/experiment.yml`. It starts **only by hand** (`workflow_dispatch`), never on push.
+2. What the workflow does, in order:
+   1. check out the repository, set up Python, install `requirements.txt`;
+   2. install `bubblewrap` (the Linux sandbox for the model's code);
+   3. install Ollama at a pinned version and start it with `OLLAMA_NO_CLOUD=1`;
+   4. `ollama pull qwen2.5-coder:7b`; record `ollama --version` and the model digest;
+   5. run the full test suite (`pytest`); stop if anything fails;
+   6. run `python experiment.py run --seeds …` (stage 1) or `python experiment.py revise --seeds …` (stage 2);
+   7. write `experiment/results.json`;
+   8. commit `experiment/work/` and `results.json` to a branch `experiment/run-<run number>` and upload the same files as a workflow artifact.
+3. Start: GitHub → *Actions* → *experiment* → *Run workflow*, choose `stage`, `seeds` and optionally `tasks`.
+4. Cost: on a private repository the run counts against the account's Actions minutes; on a public repository it is free.
+
+## Procedure
+
+1. **Dry run.** Stage 1 with one task and one seed, to measure the time per model call on the runner. The full run is only started after this estimate has been checked.
+2. **Stage 1.** All ten tasks, seeds 1 to 5. Output: `experiment/work/s<seed>/reviews/`, `runs.jsonl`.
+3. **Review.** Claude reads `experiment/work/s1/reviews/*.json` on the result branch and writes `experiment/work/s1/verdicts/*.json`, committed to the same branch.
+4. **Stage 2.** The workflow runs on that branch with `stage = revise`, applies the verdicts, and scores the new code against the hidden tests. Steps 3 and 4 repeat at most once more.
+5. **Results.** `python experiment.py results` writes `experiment/results.json`. The README and the project page take every number from that file.
+
+## Results
+
+*Filled in after the run, from `experiment/results.json` only.*
+
+## Deviations
+
+*None yet.*
+
+## Limitations (known before the run)
+
+- Ten small single-function tasks. The results say nothing about larger, multi-file work.
+- One model at one temperature.
+- Condition (c) on one seed only.
+- The reviewer is a model as well; its verdicts can be wrong. All verdicts are kept in the repository so they can be checked.
+- Run times are from a CPU runner.

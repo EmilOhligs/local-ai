@@ -1,0 +1,25 @@
+{
+  "task_id": "T00",
+  "task": {
+    "id": "T00",
+    "goal": "Convert a duration such as \"1h30m\" into seconds.",
+    "target_file": "duration.py",
+    "signature": "def parse_duration(text: str) -> int:",
+    "requirements": [
+      "Units h (hours), m (minutes), s (seconds), each at most once, in this order.",
+      "Returns the total duration in seconds as an int.",
+      "Leading and trailing spaces are ignored.",
+      "Empty text, unknown unit, number without unit or wrong order: ValueError.",
+      "Standard library only."
+    ],
+    "context": "Used later for time limits in the configuration.",
+    "tests_file": "test_duration.py",
+    "tests": "import pytest\n\nfrom duration import parse_duration\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1h30m\", 5400),\n    (\"45s\", 45),\n    (\"2h\", 7200),\n    (\"1h2m3s\", 3723),\n    (\" 10m \", 600),\n    (\"0s\", 0),\n])\ndef test_valid(text, expected):\n    assert parse_duration(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\"\", \"   \", \"10\", \"5d\", \"30m1h\", \"1h1h\", \"h\", \"-5m\"])\ndef test_invalid(text):\n    with pytest.raises(ValueError):\n        parse_duration(text)\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- Units h (hours), m (minutes), s (seconds), each at most once, in this order: Met\n- Returns the total duration in seconds as an int: Met\n- Leading and trailing spaces are ignored: Met\n- Empty text, unknown unit, number without unit or wrong order: ValueError: Met\n- Standard library only: Met",
+  "code": "import re\n\ndef parse_duration(text: str) -> int:\n    text = text.strip()\n    if not text:\n        raise ValueError(\"Empty input\")\n\n    match = re.fullmatch(r\"(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?\", text)\n    if not match:\n        raise ValueError(\"Invalid format\")\n\n    hours, minutes, seconds = match.groups()\n    hours = int(hours) if hours else 0\n    minutes = int(minutes) if minutes else 0\n    seconds = int(seconds) if seconds else 0\n\n    return hours * 3600 + minutes * 60 + seconds\n",
+  "revision": 1
+}

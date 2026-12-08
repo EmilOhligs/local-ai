@@ -1,0 +1,4 @@
+ollama==0.6.5
+streamlit==1.68.0
+pytest==9.2.0
+ruff==0.17.6

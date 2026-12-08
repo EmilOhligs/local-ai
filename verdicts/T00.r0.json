@@ -1,0 +1,10 @@
+{
+  "task_id": "T00",
+  "verdict": "REVISE",
+  "issues": [
+    "Every unit is mandatory: the code splits at 'h', 'm' and 's' in turn and requires exactly one match each, so '1h30m', '45s' and '2h' fail.",
+    "int() accepts signs and spaces, so '-5m' would pass."
+  ],
+  "feedback_for_coder": "FAILED: Every unit is optional, but at least one must be present. '1h30m' must return 5400, '45s' 45, '2h' 7200. Use re.fullmatch(r\"(?:(\\d+)h)?(?:(\\d+)m)?(?:(\\d+)s)?\", text.strip()); if the result is None or all three groups are None, raise ValueError. Missing groups count as 0. \\d+ allows no sign, so '-5m' is rejected as well.",
+  "new_tests": ""
+}

@@ -1,0 +1,19 @@
+;; Profile for sandbox-exec (macOS): ruff and pytest on the local model's code.
+;; Parameters (absolute, resolved paths): ROOT, WORKSPACE, TMPDIR, HOME.
+;; Later rules take precedence over earlier ones.
+(version 1)
+(allow default)
+
+;; No network.
+(deny network*)
+
+;; Writes only in the workspace and the temp folder.
+(deny file-write*)
+(allow file-write*
+  (subpath (param "WORKSPACE"))
+  (subpath (param "TMPDIR"))
+  (literal "/dev/null"))
+
+;; In the home folder only the project is readable (metadata stays allowed, otherwise Python does not start).
+(deny file-read-data (subpath (param "HOME")))
+(allow file-read-data (subpath (param "ROOT")))
