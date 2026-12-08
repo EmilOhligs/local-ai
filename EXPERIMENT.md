@@ -35,7 +35,7 @@ Ten tasks, `experiment/tasks/E01.json` to `E10.json`. Each asks for one function
 
 - **Visible tests** (`tests` field of each task): a few cases, shown to the model as part of the task.
 - **Hidden tests** (`experiment/hidden/E01.py` …): more cases, including edge cases. Every hidden case follows from a requirement written in the task; no hidden test checks anything the task does not state.
-- **Reference solutions** (`experiment/reference/`): one per task. Before the first run, each reference solution passes `ruff check --isolated` and both test sets.
+- **Reference solutions** (`experiment/reference/`): one per task. Before the first run, each reference solution passes `ruff check --isolated --select E4,E7,E9,F` and both test sets.
 
 ### Conditions
 
@@ -51,7 +51,7 @@ Ten tasks, `experiment/tasks/E01.json` to `E10.json`. Each asks for one function
 
 - Model `qwen2.5-coder:7b` via Ollama, version pinned in the workflow; the model digest is recorded with each run.
 - Temperature 0.15, context 8,192 tokens, as in `runner.py`.
-- Python packages pinned in `requirements.txt` (among them `ruff==0.17.6`), so the rules for "green" cannot change between runs. The machine check lints only the model's file; the visible and hidden tests are not linted.
+- Python packages pinned in `requirements.txt` (among them `ruff==0.17.6`), so the rules for "green" cannot change between runs. The machine check lints only the model's file, with the rules named explicitly (`--select E4,E7,E9,F`: syntax errors, undefined names, unused imports and variables; see Deviations); the visible and hidden tests are not linted.
 - Seeds 1 to 5 (Ollama option `seed`). Conditions (a) and (b) use all five seeds. Condition (c) uses seed 1 only, because every review costs a manual reviewer step; this is a limitation, not a result.
 - Reviewer: Claude, following `prompts/review.md` and `CLAUDE.md`. The model version used is recorded in each verdict commit.
 
@@ -92,7 +92,12 @@ The experiment runs on a GitHub-hosted Linux runner, so nothing has to be instal
 
 ## Deviations
 
-*None yet.*
+### 1. ruff rules named explicitly (2026-12-08, after the pilot runs)
+
+- **What happened.** Runs 1 and 2 (stage 1, seeds 1 to 3, branch `experiment/run-2`) used `ruff check --isolated` without a rule selection. ruff 0.17.6 includes import sorting (`I001`) in its default rules; earlier versions, on which the check was designed, did not. 27 of 30 task/seed combinations ended red, 24 of them on `I001` alone, often with code that was otherwise plausible. The model did not fix the import formatting after three rounds of feedback.
+- **Change.** The check now passes `--select E4,E7,E9,F` (ruff's former defaults: syntax errors, undefined names, unused imports and variables) and so tests errors, not style, independent of the ruff version. Test: `tests/test_ruff_rules.py`. Tasks, hidden tests, prompts, model and settings are unchanged.
+- **Consequence.** Runs 1 and 2 count as a pilot and are not part of the results. Stage 1 is run again in full from `main`. The pilot data stay on branch `experiment/run-2`.
+- **Side observation (not a result).** Under the stricter rules the 7B model could not act on a pure formatting error message within three attempts.
 
 ## Limitations (known before the run)
 

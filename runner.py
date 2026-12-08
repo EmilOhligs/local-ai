@@ -20,6 +20,9 @@ ROOT = Path(__file__).resolve().parent
 WORKSPACE = ROOT / "workspace"
 TIMEOUT = 30
 MAX_ERROR = 2000
+# ruff rules for the model's file: errors, not style. Named explicitly because
+# newer ruff versions add import sorting (I001) to the default rules.
+RUFF_RULES = "E4,E7,E9,F"
 MODEL = "qwen2.5-coder:7b"
 OPTIONS = {"temperature": 0.15, "num_ctx": 8192}
 MAX_ATTEMPTS = 3
@@ -132,7 +135,7 @@ def check(
     steps = [
         [
             sys.executable, "-m", "ruff", "check", "--isolated", "--no-cache",
-            task["target_file"],
+            "--select", RUFF_RULES, task["target_file"],
         ],
         [
             sys.executable, "-m", "pytest", "-q", "-x", "--tb=short",
