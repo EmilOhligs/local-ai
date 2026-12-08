@@ -1,0 +1,56 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "options": {
+    "temperature": 0.15,
+    "num_ctx": 8192
+  },
+  "seeds": [
+    1
+  ],
+  "n_tasks": 1,
+  "tasks_per_seed": {
+    "1": 1
+  },
+  "generated_at": "2026-12-08T19:32:52+00:00",
+  "conditions": {
+    "a_single_attempt": {
+      "seeds": [
+        1
+      ],
+      "per_seed": {
+        "1": 1.0
+      },
+      "mean": 1.0,
+      "std": null
+    },
+    "b_machine_feedback": {
+      "seeds": [
+        1
+      ],
+      "per_seed": {
+        "1": 1.0
+      },
+      "mean": 1.0,
+      "std": null
+    },
+    "c_with_reviewer": {
+      "seeds": [],
+      "per_seed": {},
+      "mean": null,
+      "std": null,
+      "complete": false
+    }
+  },
+  "secondary": {
+    "b_visible_green": 1.0,
+    "mean_attempts": 1,
+    "median_seconds_per_attempt": 119.35
+  },
+  "per_task": {
+    "E01": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": null
+    }
+  }
+}

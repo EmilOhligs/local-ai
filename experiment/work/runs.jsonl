@@ -1,0 +1,1 @@
+{"task_id": "E01", "seed": 1, "stage": "machine", "revision": 0, "attempts": 1, "machine_result": "green", "first_attempt_visible": "green", "first_attempt_hidden": "green", "final_hidden": "green", "seconds": [119.35], "model": "qwen2.5-coder:7b", "finished_at": "2026-12-08T19:32:52+00:00"}
