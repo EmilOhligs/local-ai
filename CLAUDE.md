@@ -16,7 +16,7 @@ Claude plans and reviews, the local model (`qwen2.5-coder:7b` via Ollama) writes
 - `signature` exactly as it should appear in the code.
 - `requirements`: one checkable rule each, including error cases and allowed dependencies.
 - `tests`: a complete pytest file that covers every requirement and the edge cases. Only Claude writes tests.
-- The model's code must pass `ruff check --isolated`.
+- The model's code must pass `ruff check --isolated --select E4,E7,E9,F` (`runner.RUFF_RULES`).
 
 ## Checking reviews
 
