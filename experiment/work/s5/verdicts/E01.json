@@ -1,0 +1,11 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "Format is not checked: country code must be two letters and check digits two digits; 'DECZ370400440532013000' and '1215370400440532013000' pass MOD 97-10 and are wrongly accepted.",
+    "Characters other than ASCII letters and digits are not rejected; '-', '!', a tab or a superscript digit makes int() raise ValueError, which breaks 'never raises'.",
+    "Non-ASCII letters (e.g. 'Ä') pass str.isalpha() and are converted with ord()-55."
+  ],
+  "feedback_for_coder": "FAILED: (1) After removing spaces and upper-casing, return False unless the string is ASCII only (s.isascii()) and alphanumeric (s.isalnum()), s[:2] is two letters and s[2:4] two digits. (2) Do this before converting to a number, so inputs like 'DE89-3704-0044-0532-0130-00' or 'DE89370400440532013000!' return False instead of raising ValueError from int(). (3) Convert letters with int(c, 36) or ord(c) - 55 only after the ASCII check.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\"de89 3704 0044 0532 0130 00\", \" DE89 3704 0044 0532 0130 00 \"])\ndef test_spaces_and_lowercase(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DECZ370400440532013000\", \"1215370400440532013000\"])\ndef test_format_checked_before_mod97(iban):\n    # Both pass MOD 97-10, but country must be two letters and check digits two digits.\n    assert iban_is_valid(iban) is False\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE89-3704-0044-0532-0130-00\",\n    \"DE89370400440532013000!\",\n    \"DE89\\t370400440532013000\",\n    \"DE89370400440532013\\u00c400\",\n    \"DE8937040044053201300\\u00b2\",\n])\ndef test_invalid_characters_return_false(iban):\n    assert iban_is_valid(iban) is False\n\n\ndef test_too_long():\n    assert iban_is_valid(\"DE89\" + \"0\" * 31) is False\n"
+}

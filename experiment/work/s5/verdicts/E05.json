@@ -1,0 +1,10 @@
+{
+  "task_id": "E05",
+  "verdict": "REVISE",
+  "issues": [
+    "current += date(1, 1, 1) raises TypeError: a date cannot be added to a date (visible test red).",
+    "Weekend, holiday and days == 0 on a weekend are not covered by the visible tests."
+  ],
+  "feedback_for_coder": "FAILED: test_simple raises TypeError at 'current += date(1, 1, 1)'. Import timedelta (from datetime import date, timedelta) and step with current += timedelta(days=1). Keep the rest of the loop: count a day only if current.weekday() < 5 and current not in holidays; days == 0 returns start; negative days raise ValueError.",
+  "new_tests": "\n\ndef test_skips_weekend():\n    # Friday + 1 business day is the following Monday.\n    assert add_business_days(date(2026, 12, 11), 1) == date(2026, 12, 14)\n\n\ndef test_skips_holidays():\n    holidays = frozenset({date(2026, 12, 24), date(2026, 12, 25)})\n    # Wed 23 Dec + 1 -> Mon 28 Dec (24, 25 holidays, 26/27 weekend).\n    assert add_business_days(date(2026, 12, 23), 1, holidays) == date(2026, 12, 28)\n\n\ndef test_zero_days_on_weekend_returns_start():\n    assert add_business_days(date(2026, 12, 12), 0) == date(2026, 12, 12)\n\n\ndef test_start_on_weekend():\n    # Saturday + 1 -> Monday.\n    assert add_business_days(date(2026, 12, 12), 1) == date(2026, 12, 14)\n\n\ndef test_across_year_end():\n    assert add_business_days(date(2026, 12, 30), 3) == date(2027, 1, 4)\n"
+}
