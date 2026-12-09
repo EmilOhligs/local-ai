@@ -86,6 +86,21 @@ The experiment runs on a GitHub-hosted Linux runner, so nothing has to be instal
 4. **Stage 2.** The workflow runs on that branch with `stage = revise`, applies the verdicts, and scores the new code against the hidden tests. Steps 3 and 4 repeat at most once more.
 5. **Results.** `python experiment.py results` writes `experiment/results.json`. The README and the project page take every number from that file.
 
+## Run log
+
+All times UTC. Every run was started by hand (`workflow_dispatch`) after an explicit go from the project owner for exactly that run, or for runs listed individually beforehand. Each run's versions are in `experiment/work/versions-<run>.txt` on its result branch.
+
+| Run | Started | Duration | Workflow from | Commit | Stage | Seeds | Tasks | Outcome | Result branch | Counts |
+|---|---|---|---|---|---|---|---|---|---|---|
+| [1](https://github.com/EmilOhligs/local-ai/actions/runs/48142645532) | 2026-12-08 19:29 | 3 min | `main` | `cb1047f` | machine | 1 | E01 | success | `experiment/run-1` | pilot (dry run) |
+| [2](https://github.com/EmilOhligs/local-ai/actions/runs/48152985983) | 2026-12-08 20:22 | 137 min | `experiment/run-1` | `73246bd` | machine | 1 2 3 | all | success | `experiment/run-2` | pilot, invalid (deviation 1) |
+| [3](https://github.com/EmilOhligs/local-ai/actions/runs/48181849470) | 2026-12-08 22:57 | 65 min | `main` | `293a8f1` | machine | 1 2 3 | all | success | `experiment/run-3` | stage 1 |
+| [4](https://github.com/EmilOhligs/local-ai/actions/runs/48199467904) | 2026-12-09 00:49 | 46 min | `experiment/run-3` | `064853b` | machine | 4 5 | all | success | `experiment/run-4` | stage 1 |
+
+Common to runs 1 to 4: runner image `ubuntu24 20261129.29.1`, Python 3.12.16, Ollama 0.40.21, bubblewrap 0.9.0, `ollama==0.6.5`, `pytest==9.2.0`, `ruff==0.17.6`, model `qwen2.5-coder:7b` with blob `sha256-60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463`.
+
+Dry-run checks (run 1): bwrap started; versions and model digest recorded; test suite 114 passed, 1 skipped. The skipped test is `test_without_sandbox_is_red_and_runs_nothing`, which by design only runs where no sandbox is available; all sandbox escape tests ran under bwrap and passed. (The operating note before the run asked for "0 skipped"; that criterion was wrong for this one test.)
+
 ## Results
 
 *Filled in after the run, from `experiment/results.json` only.*
@@ -98,6 +113,20 @@ The experiment runs on a GitHub-hosted Linux runner, so nothing has to be instal
 - **Change.** The check now passes `--select E4,E7,E9,F` (ruff's former defaults: syntax errors, undefined names, unused imports and variables) and so tests errors, not style, independent of the ruff version. Test: `tests/test_ruff_rules.py`. Tasks, hidden tests, prompts, model and settings are unchanged.
 - **Consequence.** Runs 1 and 2 count as a pilot and are not part of the results. Stage 1 is run again in full from `main`. The pilot data stay on branch `experiment/run-2`.
 - **Side observation (not a result).** Under the stricter rules the 7B model could not act on a pure formatting error message within three attempts.
+
+### 2. New public repository with a single commit (2026-12-08, before run 1)
+
+- The code was developed in a private repository whose history contained a private e-mail address. Before publication the identical file tree (`git ls-tree` compared, 72 files) was committed as a single commit `cb1047f` to a new public repository; the private repository was renamed and kept private.
+- Consequence for the experiment: none for the code. Public repositories run on GitHub's larger standard runner (4 vCPUs, 16 GB RAM). All counted runs (3 and 4) ran in the public repository, so model times are comparable between them, but not with the original laptop measurement.
+
+### 3. Stage 1 split into two runs (2026-12-08)
+
+- Planned as one stage; run as run 3 (seeds 1 to 3, from `main`) and run 4 (seeds 4 and 5, from `experiment/run-3`) to stay well below the 360-minute job limit. Run 4 started from run 3's result branch, kept its 30 records unchanged and added 20; `experiment/work/runs.jsonl` on `experiment/run-4` holds all 50 stage-1 records.
+
+### 4. Reviewer set-up for condition (c) (2026-12-09)
+
+- The hidden tests were written in the same project as the reviewer instructions, by a Claude session. To keep the review blind, the verdicts for seed 1 are written by a fresh Claude session that is told not to open `experiment/hidden/`, `experiment/reference/`, `hidden_workspace/`, `results.json` or `runs.jsonl`, nor the project notes that contain the hidden tests.
+- Known leak: the fresh session was automatically shown a short project note that contained the aggregate stage-1 results (conditions a and b, and the share passing the visible tests) but no test content. This could make the reviewer more sceptical of code that passes the visible tests. It is recorded here rather than corrected, because the note was shown before the reviewer started.
 
 ## Limitations (known before the run)
 
