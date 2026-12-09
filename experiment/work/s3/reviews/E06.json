@@ -1,0 +1,24 @@
+{
+  "task_id": "E06",
+  "task": {
+    "id": "E06",
+    "goal": "Count days between two dates under the 30E/360 convention.",
+    "target_file": "day_count.py",
+    "signature": "def days_30e_360(start: date, end: date) -> int:",
+    "requirements": [
+      "Let D1, M1, Y1 be day, month, year of start and D2, M2, Y2 of end. If D1 is 31, set D1 to 30. If D2 is 31, set D2 to 30. No other adjustments (February is not adjusted).",
+      "Result is 360 * (Y2 - Y1) + 30 * (M2 - M1) + (D2 - D1).",
+      "end before start raises ValueError; equal dates give 0.",
+      "The import `from datetime import date` is required; standard library only."
+    ],
+    "context": "Accrued interest on bonds.",
+    "tests_file": "test_day_count.py",
+    "tests": "from datetime import date\n\nimport pytest\n\nfrom day_count import days_30e_360\n\n\ndef test_full_year():\n    assert days_30e_360(date(2026, 1, 15), date(2027, 1, 15)) == 360\n\n\ndef test_end_before_start():\n    with pytest.raises(ValueError):\n        days_30e_360(date(2026, 2, 1), date(2026, 1, 1))\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- Let D1, M1, Y1 be day, month, year of start and D2, M2, Y2 of end. If D1 is 31, set D1 to 30. If D2 is 31, set D2 to 30. No other adjustments (February is not adjusted): Implemented by setting D1 and D2 to 30 if they are 31.\n- Result is 360 * (Y2 - Y1) + 30 * (M2 - M1) + (D2 - D1): Implemented by the formula provided.\n- end before start raises ValueError; equal dates give 0: Implemented by checking if end is before start and raising ValueError if true; checking if dates are equal and returning 0 if true.\n- The import `from datetime import date` is required; standard library only: The import statement is included at the beginning of the file.",
+  "code": "from datetime import date\n\ndef days_30e_360(start: date, end: date) -> int:\n    if end < start:\n        raise ValueError(\"End date must be after start date\")\n    if start == end:\n        return 0\n    \n    D1, M1, Y1 = start.day, start.month, start.year\n    D2, M2, Y2 = end.day, end.month, end.year\n    \n    if D1 == 31:\n        D1 = 30\n    if D2 == 31:\n        D2 = 30\n    \n    return 360 * (Y2 - Y1) + 30 * (M2 - M1) + (D2 - D1)\n",
+  "revision": 0
+}

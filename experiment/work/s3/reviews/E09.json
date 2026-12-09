@@ -1,0 +1,24 @@
+{
+  "task_id": "E09",
+  "task": {
+    "id": "E09",
+    "goal": "Replace e-mail addresses in a text by a placeholder.",
+    "target_file": "redact.py",
+    "signature": "def redact_emails(text: str) -> str:",
+    "requirements": [
+      "An e-mail address is: a local part of one or more characters from letters, digits and . _ % + -, then @, then one or more domain labels separated by dots, each label made of letters, digits and hyphens, then a dot and a top-level domain of at least two letters.",
+      "Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address (for example a final period), stays unchanged.",
+      "Text without addresses is returned unchanged; an empty string returns an empty string.",
+      "Standard library only."
+    ],
+    "context": "Removes personal data from documents before they are sent to an AI model.",
+    "tests_file": "test_redact.py",
+    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- An e-mail address is correctly identified and replaced: The regex pattern is used to match e-mail addresses.\n- Each address is replaced by exactly [EMAIL]: The replacement string is consistent.\n- All other text, including punctuation directly after an address, stays unchanged: The regex pattern ensures that only the e-mail addresses are replaced.\n- Text without addresses is returned unchanged: The function handles input without e-mail addresses correctly.\n- An empty string returns an empty string: The function handles empty input correctly.\n- Standard library only: The solution uses only standard library modules.",
+  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = re.compile(r'\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b')\n    return email_pattern.sub('[EMAIL]', text)\n",
+  "revision": 0
+}

@@ -1,0 +1,113 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "options": {
+    "temperature": 0.15,
+    "num_ctx": 8192
+  },
+  "seeds": [
+    1,
+    2,
+    3
+  ],
+  "n_tasks": 10,
+  "tasks_per_seed": {
+    "1": 10,
+    "2": 10,
+    "3": 10
+  },
+  "generated_at": "2026-12-09T00:02:39+00:00",
+  "conditions": {
+    "a_single_attempt": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed": {
+        "1": 0.6,
+        "2": 0.4,
+        "3": 0.4
+      },
+      "mean": 0.4666666666666667,
+      "std": 0.11547005383792512
+    },
+    "b_machine_feedback": {
+      "seeds": [
+        1,
+        2,
+        3
+      ],
+      "per_seed": {
+        "1": 0.6,
+        "2": 0.5,
+        "3": 0.4
+      },
+      "mean": 0.5,
+      "std": 0.09999999999999998
+    },
+    "c_with_reviewer": {
+      "seeds": [],
+      "per_seed": {},
+      "mean": null,
+      "std": null,
+      "complete": false
+    }
+  },
+  "secondary": {
+    "b_visible_green": 0.6333333333333333,
+    "mean_attempts": 1.7666666666666666,
+    "median_seconds_per_attempt": 70.98
+  },
+  "per_task": {
+    "E01": {
+      "a_single_attempt": 0.3333333333333333,
+      "b_machine_feedback": 0.3333333333333333,
+      "c_with_reviewer": null
+    },
+    "E02": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": null
+    },
+    "E03": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": null
+    },
+    "E04": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": null
+    },
+    "E05": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.3333333333333333,
+      "c_with_reviewer": null
+    },
+    "E06": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": null
+    },
+    "E07": {
+      "a_single_attempt": 0.6666666666666666,
+      "b_machine_feedback": 0.6666666666666666,
+      "c_with_reviewer": null
+    },
+    "E08": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": null
+    },
+    "E09": {
+      "a_single_attempt": 0.6666666666666666,
+      "b_machine_feedback": 0.6666666666666666,
+      "c_with_reviewer": null
+    },
+    "E10": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": null
+    }
+  }
+}
