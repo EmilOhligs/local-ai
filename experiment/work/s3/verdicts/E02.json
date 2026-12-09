@@ -1,0 +1,12 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Letter mapping is wrong: range(55, 91) starts at chr(55) = '7', so the digits 7, 8 and 9 are replaced by '0', '1' and '2'. This is why US0378331005 fails.",
+    "Luhn step is incomplete: a doubled digit greater than 9 must contribute its digit sum (n - 9), the code adds the doubled value.",
+    "isin.strip() makes ' US0378331005' valid, but leading or trailing whitespace must make it invalid.",
+    "No format check: isupper() does not check two letters, nine letters/digits and one check digit, and it accepts non-ASCII characters; '1S0378331000' and 'US037833100G' pass the Luhn sum but are invalid."
+  ],
+  "feedback_for_coder": "FAILED: test_valid[US0378331005] returns False. Cause 1: digit_map = {chr(i): str(i - 55) for i in range(55, 91)} also maps '7', '8', '9' (chr(55..57)) to '0', '1', '2'; map only 'A'..'Z' (range(65, 91)). Cause 2: in the Luhn sum a doubled digit above 9 must be reduced by 9. Also: do not strip(); first check re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]', isin) and return False otherwise (this rejects whitespace, lowercase, '1S0378331000' and a letter as check digit).",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"isin\", [\"AU0000XVGZA3\", \"GB0002634946\", \"US5949181045\"])\ndef test_valid_with_letters_and_doubling(isin):\n    assert isin_is_valid(isin) is True\n\n\n@pytest.mark.parametrize(\"isin\", [\n    \" US0378331005\",\n    \"US0378331005 \",\n    \"us0378331005\",\n    \"1S0378331000\",\n    \"US037833100G\",\n    \"US037833100\\u0665\",\n    \"US03783310055\",\n])\ndef test_invalid_format(isin):\n    assert isin_is_valid(isin) is False\n"
+}

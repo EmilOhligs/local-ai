@@ -1,0 +1,9 @@
+{
+  "task_id": "E06",
+  "verdict": "ACCEPT",
+  "issues": [
+    "Test gap only: the day-31 adjustments, the missing February adjustment and equal dates are not tested; the code handles them correctly."
+  ],
+  "feedback_for_coder": "FAILED: none",
+  "new_tests": "\n\ndef test_day_31_adjusted_on_both_ends():\n    assert days_30e_360(date(2026, 1, 31), date(2026, 3, 31)) == 60\n    assert days_30e_360(date(2026, 1, 31), date(2026, 4, 30)) == 90\n\n\ndef test_february_not_adjusted():\n    assert days_30e_360(date(2026, 2, 28), date(2026, 3, 31)) == 32\n\n\ndef test_equal_dates():\n    assert days_30e_360(date(2026, 5, 31), date(2026, 5, 31)) == 0\n"
+}

@@ -1,0 +1,9 @@
+{
+  "task_id": "E04",
+  "verdict": "ACCEPT",
+  "issues": [
+    "Test gap only: exponent -2 for whole numbers, negative amounts and int input are not tested; the code handles them correctly."
+  ],
+  "feedback_for_coder": "FAILED: none",
+  "new_tests": "\n\ndef test_result_has_two_decimals():\n    result = round_cents(Decimal(\"5\"))\n    assert result == Decimal(\"5.00\")\n    assert str(result) == \"5.00\"\n\n\ndef test_negative_symmetric():\n    assert round_cents(Decimal(\"-0.125\")) == Decimal(\"-0.12\")\n    assert round_cents(Decimal(\"-0.135\")) == Decimal(\"-0.14\")\n\n\n@pytest.mark.parametrize(\"value\", [5, 0.125])\ndef test_type_error_int_and_float(value):\n    with pytest.raises(TypeError):\n        round_cents(value)\n"
+}

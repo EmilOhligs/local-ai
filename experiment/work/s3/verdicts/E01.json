@@ -1,0 +1,11 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "Non-ASCII input is not rejected: str.isalpha/isdigit/isalnum accept Unicode, so int(c, 36) or int() raises ValueError for e.g. 'É' or '²' (requirement: never raises).",
+    "Non-ASCII digits such as Arabic-Indic '٠' pass isalnum and are converted by int(), so 'DE8937040044053201300٠' returns True although only ASCII letters and digits are allowed.",
+    "Test gap: spaces and lowercase input are not tested."
+  ],
+  "feedback_for_coder": "FAILED: iban_is_valid raises ValueError for 'DE89É70400440532013000' and 'DE89²70400440532013000' and returns True for 'DE8937040044053201300٠'. str.isalpha/isdigit/isalnum also accept non-ASCII characters. Check the cleaned string with ASCII-only rules, for example re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}', iban), and return False if it does not match, before converting letters with ord(c) - 55.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\"de89 3704 0044 0532 0130 00\", \"GB82 WEST 1234 5698 7654 32\"])\ndef test_spaces_and_lowercase_accepted(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE89\\u00c970400440532013000\",\n    \"DE89\\u00b270400440532013000\",\n    \"\\u00c4\\u00d689370400440532013000\",\n    \"DE8937040044053201300\\u0660\",\n])\ndef test_non_ascii_is_invalid_without_raising(iban):\n    assert iban_is_valid(iban) is False\n"
+}
