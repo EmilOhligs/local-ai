@@ -1,3 +1,5 @@
+import re
+
 def iban_is_valid(iban: str) -> bool:
     # Remove spaces and convert to uppercase
     iban = iban.replace(" ", "").upper()
@@ -7,7 +9,7 @@ def iban_is_valid(iban: str) -> bool:
         return False
     
     # Check if all characters are valid
-    if not iban[:2].isalpha() or not iban[2:4].isdigit() or not iban[4:].isalnum():
+    if not re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}', iban, re.ASCII):
         return False
     
     # ISO 7064 MOD 97-10 check

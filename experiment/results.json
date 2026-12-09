@@ -19,7 +19,7 @@
     "4": 10,
     "5": 10
   },
-  "generated_at": "2026-12-09T01:35:48+00:00",
+  "generated_at": "2026-12-09T10:35:02+00:00",
   "conditions": {
     "a_single_attempt": {
       "seeds": [
@@ -58,11 +58,15 @@
       "std": 0.08366600265340754
     },
     "c_with_reviewer": {
-      "seeds": [],
-      "per_seed": {},
-      "mean": null,
+      "seeds": [
+        1
+      ],
+      "per_seed": {
+        "1": 0.9
+      },
+      "mean": 0.9,
       "std": null,
-      "complete": false
+      "complete": true
     }
   },
   "secondary": {
@@ -74,52 +78,52 @@
     "E01": {
       "a_single_attempt": 0.4,
       "b_machine_feedback": 0.4,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E02": {
       "a_single_attempt": 0.0,
       "b_machine_feedback": 0.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 0.0
     },
     "E03": {
       "a_single_attempt": 0.0,
       "b_machine_feedback": 0.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E04": {
       "a_single_attempt": 1.0,
       "b_machine_feedback": 1.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E05": {
       "a_single_attempt": 0.0,
       "b_machine_feedback": 0.2,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E06": {
       "a_single_attempt": 1.0,
       "b_machine_feedback": 1.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E07": {
       "a_single_attempt": 0.8,
       "b_machine_feedback": 0.8,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E08": {
       "a_single_attempt": 1.0,
       "b_machine_feedback": 1.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E09": {
       "a_single_attempt": 0.4,
       "b_machine_feedback": 0.4,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     },
     "E10": {
       "a_single_attempt": 0.0,
       "b_machine_feedback": 0.0,
-      "c_with_reviewer": null
+      "c_with_reviewer": 1.0
     }
   }
 }
