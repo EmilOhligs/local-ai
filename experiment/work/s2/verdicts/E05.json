@@ -1,0 +1,9 @@
+{
+  "task_id": "E05",
+  "verdict": "REVISE",
+  "issues": [
+    "Imports dateutil.relativedelta, a third-party package; the task allows the standard library only. The visible tests pass only because dateutil happens to be installed."
+  ],
+  "feedback_for_coder": "FAILED: business_days.py imports 'from dateutil import relativedelta', which is not in the standard library. Replace it with 'from datetime import date, timedelta' and step with current += timedelta(days=1). The rest of the logic is correct; keep it.",
+  "new_tests": "\n\n\ndef test_standard_library_only():\n    import ast\n    import sys\n\n    import business_days\n\n    with open(business_days.__file__, encoding=\"utf-8\") as f:\n        tree = ast.parse(f.read())\n    for node in ast.walk(tree):\n        if isinstance(node, ast.Import):\n            names = [alias.name for alias in node.names]\n        elif isinstance(node, ast.ImportFrom):\n            names = [node.module or \"\"]\n        else:\n            continue\n        for name in names:\n            assert name.split(\".\")[0] in sys.stdlib_module_names, name\n\n\ndef test_weekend_and_holidays():\n    assert add_business_days(date(2026, 12, 11), 1) == date(2026, 12, 14)\n    assert add_business_days(date(2026, 12, 23), 2, frozenset({date(2026, 12, 24), date(2026, 12, 25)})) == date(2026, 12, 29)\n    assert add_business_days(date(2026, 12, 12), 0) == date(2026, 12, 12)\n"
+}

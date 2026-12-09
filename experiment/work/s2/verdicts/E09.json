@@ -1,0 +1,12 @@
+{
+  "task_id": "E09",
+  "verdict": "REVISE",
+  "issues": [
+    "The domain part allows only one label before the TLD: 'anna@mail.example.com.' becomes '[EMAIL].com.' instead of '[EMAIL].'.",
+    "The character class [A-Z|a-z] also allows '|' in the top-level domain, so 'a@b.c|d' is redacted although 'c' is not a TLD of at least two letters.",
+    "The leading \\b drops a local part that starts with '.', '%', '+' or '-': '+anna@example.com' becomes '+[EMAIL]'.",
+    "Tests do not cover subdomains, a final period or these characters."
+  ],
+  "feedback_for_coder": "FAILED: redact_emails('Mail anna@mail.example.com.') returns 'Mail [EMAIL].com.' instead of 'Mail [EMAIL].', because the pattern allows only one domain label. 'x a@b.c|d y' is changed because '|' is inside [A-Z|a-z]. 'Write to +anna@example.com now' gives '+[EMAIL]'. Fix the pattern: r'(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])' (lookarounds instead of \\b, repeated domain labels, no '|').",
+  "new_tests": "\n\n\ndef test_subdomain_and_final_period():\n    assert redact_emails(\"Mail anna@mail.example.com.\") == \"Mail [EMAIL].\"\n\n\ndef test_two_addresses_and_punctuation():\n    text = \"first.last@example.de, b_c%d@x-y.co.uk!\"\n    assert redact_emails(text) == \"[EMAIL], [EMAIL]!\"\n\n\ndef test_pipe_is_not_part_of_tld():\n    assert redact_emails(\"x a@b.c|d y\") == \"x a@b.c|d y\"\n\n\ndef test_local_part_may_start_with_plus():\n    assert redact_emails(\"Write to +anna@example.com now\") == \"Write to [EMAIL] now\"\n\n\ndef test_empty():\n    assert redact_emails(\"\") == \"\"\n"
+}
