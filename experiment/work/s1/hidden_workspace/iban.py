@@ -1,5 +1,4 @@
 import re
-from string import ascii_uppercase, digits
 
 def iban_is_valid(iban: str) -> bool:
     # Remove spaces and convert to uppercase

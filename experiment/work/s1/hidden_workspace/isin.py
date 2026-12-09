@@ -1,10 +1,13 @@
 import re
 
 def isin_is_valid(isin: str) -> bool:
+    if not isin.strip():
+        return False
+    
     if not re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]', isin):
         return False
     
-    digit_map = {chr(i): str(i - 55) for i in range(55, 91)}
+    digit_map = {chr(i): str(i - 55) for i in range(65, 91)}
     digits = ''.join(digit_map.get(c, c) for c in isin)
     
     luhn_sum = sum(int(digit) * (2 if i % 2 else 1) for i, digit in enumerate(digits[::-1])) % 10

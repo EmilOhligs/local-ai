@@ -1,3 +1,6 @@
 Attempt 1: green in 119.5 s
 Attempt 1: red in 122.6 s: F401 [*] `string.ascii_uppercase` imported but unused
 Attempt 2: green in 103.2 s
+Attempt 1: red in 124.9 s: .........F
+Attempt 2: red in 105.2 s: .........F
+Attempt 3: red in 113.4 s: .........F
