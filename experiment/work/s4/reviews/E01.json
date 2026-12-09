@@ -1,0 +1,25 @@
+{
+  "task_id": "E01",
+  "task": {
+    "id": "E01",
+    "goal": "Check whether an IBAN is valid.",
+    "target_file": "iban.py",
+    "signature": "def iban_is_valid(iban: str) -> bool:",
+    "requirements": [
+      "Spaces anywhere in the input are ignored; letters are accepted in upper or lower case.",
+      "After removing spaces, the IBAN has 15 to 34 characters: two letters (country), two digits (check digits), then only ASCII letters and digits.",
+      "Valid means the ISO 7064 MOD 97-10 check holds: move the first four characters to the end, replace each letter by two digits (A=10 ... Z=35), and the resulting number modulo 97 equals 1.",
+      "Returns True or False; never raises for any string input.",
+      "Standard library only."
+    ],
+    "context": "Used to validate payment details before they are stored.",
+    "tests_file": "test_iban.py",
+    "tests": "import pytest\n\nfrom iban import iban_is_valid\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013000\", \"GB82WEST12345698765432\"])\ndef test_valid(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013001\", \"\", \"DE89\"])\ndef test_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- Spaces anywhere in the input are ignored; letters are accepted in upper or lower case: Implemented by removing spaces and converting to uppercase.\n- After removing spaces, the IBAN has 15 to 34 characters: Implemented by checking the length of the cleaned IBAN.\n- Valid means the ISO 7064 MOD 97-10 check holds: Implemented by moving the first four characters to the end, replacing each letter by two digits, and checking the modulo 97 result.\n- Returns True or False; never raises for any string input: Implemented by handling all cases and returning a boolean value.\n- Standard library only: Implemented using only standard library functions.",
+  "code": "def iban_is_valid(iban: str) -> bool:\n    # Remove spaces and convert to uppercase\n    iban = iban.replace(\" \", \"\").upper()\n    \n    # Check length\n    if not (15 <= len(iban) <= 34):\n        return False\n    \n    # Check if all characters are valid\n    if not iban[:2].isalpha() or not iban[2:4].isdigit() or not iban[4:].isalnum():\n        return False\n    \n    # Perform the MOD 97-10 check\n    def letter_to_digit(char):\n        if char.isdigit():\n            return int(char)\n        else:\n            return ord(char) - ord('A') + 10\n    \n    digits = ''.join(str(letter_to_digit(char)) for char in iban[4:] + iban[:4])\n    return int(digits) % 97 == 1\n",
+  "revision": 0
+}

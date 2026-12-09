@@ -7,43 +7,55 @@
   "seeds": [
     1,
     2,
-    3
+    3,
+    4,
+    5
   ],
   "n_tasks": 10,
   "tasks_per_seed": {
     "1": 10,
     "2": 10,
-    "3": 10
+    "3": 10,
+    "4": 10,
+    "5": 10
   },
-  "generated_at": "2026-12-09T00:02:39+00:00",
+  "generated_at": "2026-12-09T01:35:48+00:00",
   "conditions": {
     "a_single_attempt": {
       "seeds": [
         1,
         2,
-        3
+        3,
+        4,
+        5
       ],
       "per_seed": {
         "1": 0.6,
         "2": 0.4,
-        "3": 0.4
+        "3": 0.4,
+        "4": 0.5,
+        "5": 0.4
       },
-      "mean": 0.4666666666666667,
-      "std": 0.11547005383792512
+      "mean": 0.46,
+      "std": 0.08944271909999157
     },
     "b_machine_feedback": {
       "seeds": [
         1,
         2,
-        3
+        3,
+        4,
+        5
       ],
       "per_seed": {
         "1": 0.6,
         "2": 0.5,
-        "3": 0.4
+        "3": 0.4,
+        "4": 0.5,
+        "5": 0.4
       },
-      "mean": 0.5,
-      "std": 0.09999999999999998
+      "mean": 0.48,
+      "std": 0.08366600265340754
     },
     "c_with_reviewer": {
       "seeds": [],
@@ -54,14 +66,14 @@
     }
   },
   "secondary": {
-    "b_visible_green": 0.6333333333333333,
-    "mean_attempts": 1.7666666666666666,
-    "median_seconds_per_attempt": 70.98
+    "b_visible_green": 0.62,
+    "mean_attempts": 1.78,
+    "median_seconds_per_attempt": 71.72
   },
   "per_task": {
     "E01": {
-      "a_single_attempt": 0.3333333333333333,
-      "b_machine_feedback": 0.3333333333333333,
+      "a_single_attempt": 0.4,
+      "b_machine_feedback": 0.4,
       "c_with_reviewer": null
     },
     "E02": {
@@ -81,7 +93,7 @@
     },
     "E05": {
       "a_single_attempt": 0.0,
-      "b_machine_feedback": 0.3333333333333333,
+      "b_machine_feedback": 0.2,
       "c_with_reviewer": null
     },
     "E06": {
@@ -90,8 +102,8 @@
       "c_with_reviewer": null
     },
     "E07": {
-      "a_single_attempt": 0.6666666666666666,
-      "b_machine_feedback": 0.6666666666666666,
+      "a_single_attempt": 0.8,
+      "b_machine_feedback": 0.8,
       "c_with_reviewer": null
     },
     "E08": {
@@ -100,8 +112,8 @@
       "c_with_reviewer": null
     },
     "E09": {
-      "a_single_attempt": 0.6666666666666666,
-      "b_machine_feedback": 0.6666666666666666,
+      "a_single_attempt": 0.4,
+      "b_machine_feedback": 0.4,
       "c_with_reviewer": null
     },
     "E10": {

@@ -1,0 +1,3 @@
+Attempt 1: red in 60.7 s: F821 Undefined name `test_valid`
+Attempt 2: red in 66.8 s: F821 Undefined name `pytest`
+Attempt 3: red in 79.6 s: F821 Undefined name `pytest`
