@@ -1,0 +1,11 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Still red: every visible valid ISIN returns False ('US0378331005', 'DE0007164600').",
+    "digit_map is built from range(55, 91), so it still contains the digits '7', '8', '9' (chr 55-57) and maps them to '0', '1', '2'.",
+    "The Luhn step doubles the right digits now, but does not subtract 9 from doubled values above 9 (or sum their digits)."
+  ],
+  "feedback_for_coder": "FAILED: isin_is_valid('US0378331005') returns False (must be True). Two causes remain: (1) digit_map maps the digits 7, 8 and 9 to 0, 1 and 2 because range(55, 91) starts at chr(55) = '7'; only the letters A-Z (ord 65-90) may be mapped. (2) In the Luhn sum, a doubled digit above 9 must be reduced by 9 before adding it. The format check and the doubling positions are correct now; keep them.",
+  "new_tests": ""
+}
