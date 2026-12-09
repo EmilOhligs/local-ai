@@ -1,0 +1,11 @@
+{
+  "task_id": "E09",
+  "verdict": "REVISE",
+  "issues": [
+    "The domain part allows only one label before the TLD: 'a@mail.example.com' becomes '[EMAIL].com'.",
+    "The TLD class [A-Z|a-z] contains a literal '|', so 'x@b.c|de' is treated as an address.",
+    "The leading \\b drops local parts that start with '.', '_', '%', '+' or '-' from the match (e.g. '+tag@example.com' becomes '+[EMAIL]')."
+  ],
+  "feedback_for_coder": "FAILED: Use a pattern that allows several domain labels and an ASCII letters-only TLD, e.g. re.compile(r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])'). Currently redact_emails('Mail a@mail.example.com.') returns 'Mail [EMAIL].com.' (expected 'Mail [EMAIL].'), 'x@b.c|de' is redacted although '|' is not allowed, and in '+tag@example.com' the '+' stays outside the placeholder. Do not use \\b at the start; the local part may start with any allowed character.",
+  "new_tests": "\n\ndef test_subdomains():\n    assert redact_emails(\"Mail a@mail.example.com.\") == \"Mail [EMAIL].\"\n    assert redact_emails(\"x first.last@dept.uni-koeln.co.uk y\") == \"x [EMAIL] y\"\n\n\ndef test_multiple_and_punctuation():\n    assert redact_emails(\"a@b.de, c_d@e-f.org; done\") == \"[EMAIL], [EMAIL]; done\"\n\n\ndef test_local_part_special_chars():\n    assert redact_emails(\"+tag@example.com\") == \"[EMAIL]\"\n    assert redact_emails(\"x%y-z@example.com\") == \"[EMAIL]\"\n\n\ndef test_pipe_is_not_tld():\n    assert redact_emails(\"x@b.c|de\") == \"x@b.c|de\"\n\n\ndef test_empty():\n    assert redact_emails(\"\") == \"\"\n"
+}
