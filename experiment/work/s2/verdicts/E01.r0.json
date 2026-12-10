@@ -1,0 +1,11 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "str.isdigit/isalpha/isalnum accept non-ASCII characters: 'DE89370400440532013²00' or a string with 'ä' raises ValueError in int(), violating 'never raises'.",
+    "Non-ASCII digits are accepted: 'DE٨٩370400440532013000' (Arabic-Indic digits) returns True although only ASCII letters and digits are allowed.",
+    "Tests do not cover lower case, spaces inside the IBAN or non-ASCII input."
+  ],
+  "feedback_for_coder": "FAILED: Non-ASCII input. iban_is_valid('DE89370400440532013²00') raises ValueError and iban_is_valid('DE٨٩370400440532013000') returns True, because str.isdigit/isalpha/isalnum also accept non-ASCII characters. Fix: after removing spaces and upper-casing, check the string against an ASCII-only pattern such as re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}', s) (or check every character is in string.ascii_uppercase + string.digits) before converting, and return False otherwise. Keep the existing MOD 97 logic.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\"de89370400440532013000\", \"DE89 3704 0044 0532 0130 00\", \" GB82 WEST 1234 5698 7654 32 \"])\ndef test_spaces_and_lower_case_accepted(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE89370400440532013\\u00b200\",\n    \"DE89370400440532013\\u00e400\",\n    \"DE\\u0668\\u0669370400440532013000\",\n    \"\\u00c4E89370400440532013000\",\n])\ndef test_non_ascii_is_invalid_and_never_raises(iban):\n    assert iban_is_valid(iban) is False\n"
+}

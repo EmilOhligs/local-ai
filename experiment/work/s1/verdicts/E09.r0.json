@@ -1,0 +1,11 @@
+{
+  "task_id": "E09",
+  "verdict": "REVISE",
+  "issues": [
+    "The leading \\b cuts off local parts that start with a non-word character allowed by the requirement (+ . % -): '+news@example.com' becomes '+[EMAIL]' instead of '[EMAIL]', so part of the address stays in the text.",
+    "The domain class [A-Za-z0-9.-]+ allows empty labels: 'a@example..com' is redacted although it is not an address under the definition.",
+    "The TLD class [A-Z|a-z] contains a literal '|', so 'a@example.c|om' is redacted although '|' is not a letter."
+  ],
+  "feedback_for_coder": "FAILED: 'Write to +news@example.com.' returns 'Write to +[EMAIL].' (must be 'Write to [EMAIL].'). Use the pattern r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}' without \\b: labels are one or more of letters/digits/hyphens each followed by a dot, the TLD is letters only (no '|' in the class).",
+  "new_tests": "\n\ndef test_local_part_starting_with_plus_is_fully_redacted():\n    assert redact_emails(\"Write to +news@example.com.\") == \"Write to [EMAIL].\"\n\n\ndef test_empty_domain_label_is_not_an_address():\n    assert redact_emails(\"see a@example..com\") == \"see a@example..com\"\n\n\ndef test_pipe_is_not_a_tld_letter():\n    assert redact_emails(\"see a@example.c|om\") == \"see a@example.c|om\"\n\n\ndef test_empty_string():\n    assert redact_emails(\"\") == \"\"\n"
+}

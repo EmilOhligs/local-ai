@@ -1,0 +1,10 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "iban.upper() runs before the ASCII check and maps some non-ASCII letters to ASCII: 'ſ' (U+017F) becomes 'S' and the ligature 'ﬆ' (U+FB06) becomes 'ST', so 'GB82WEſT12345698765432' and 'GB82WEﬆ12345698765432' return True although only ASCII letters and digits are allowed.",
+    "Test gap: non-ASCII letters whose uppercase form is ASCII are not tested."
+  ],
+  "feedback_for_coder": "FAILED: iban_is_valid('GB82WEſT12345698765432') and iban_is_valid('GB82WEﬆ12345698765432') return True; both must return False. Cause: str.upper() turns 'ſ' into 'S' and 'ﬆ' into 'ST' before the regex check runs. Fix: after removing spaces, return False if not iban.isascii(); only then call .upper() and apply the existing re.fullmatch and MOD 97 check. The rest of the function is correct.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\n    \"GB82WE\\u017fT12345698765432\",\n    \"GB82WE\\ufb0612345698765432\",\n    \"GB82 WE\\u017fT 1234 5698 7654 32\",\n])\ndef test_non_ascii_letters_with_ascii_uppercase_are_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+}

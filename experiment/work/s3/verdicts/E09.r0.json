@@ -1,0 +1,12 @@
+{
+  "task_id": "E09",
+  "verdict": "REVISE",
+  "issues": [
+    "The leading \\b does not match before a local part that starts with '+', '-', '.' or '%': '+anna@example.com' becomes '+[EMAIL]', one character of the address is left in the text.",
+    "The domain class [A-Za-z0-9.-]+ allows empty labels: 'anna@example..com' is redacted although it is not an address under the definition.",
+    "The TLD class [A-Z|a-z] also allows '|': 'anna@example.c|om' is redacted.",
+    "Test gap: punctuation after an address, several addresses and the empty string are not tested."
+  ],
+  "feedback_for_coder": "FAILED: redact_emails('+anna@example.com') returns '+[EMAIL]' instead of '[EMAIL]'; 'anna@example..com' and 'anna@example.c|om' are replaced although they are not addresses. Build the pattern from the definition: r'(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}' (lookbehind instead of \\b, one or more labels each followed by a dot, TLD letters only, no '|').",
+  "new_tests": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"\", \"\"),\n    (\"Mail anna@example.com.\", \"Mail [EMAIL].\"),\n    (\"a.b_c%d+e-f@mail.sub-domain.example.org\", \"[EMAIL]\"),\n    (\"+anna@example.com\", \"[EMAIL]\"),\n    (\"anna@example.com, bob@test.de\", \"[EMAIL], [EMAIL]\"),\n    (\"anna@example..com\", \"anna@example..com\"),\n    (\"anna@example.c|om\", \"anna@example.c|om\"),\n    (\"anna@example.c\", \"anna@example.c\"),\n])\ndef test_definition(text, expected):\n    assert redact_emails(text) == expected\n"
+}

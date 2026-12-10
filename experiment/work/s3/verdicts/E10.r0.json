@@ -1,0 +1,11 @@
+{
+  "task_id": "E10",
+  "verdict": "REVISE",
+  "issues": [
+    "Ruff F821: the file contains test functions that use pytest without importing it. Test code does not belong in the target file.",
+    "date.fromisoformat(text) accepts ISO dates, so '2026-02-01' returns a date instead of raising ValueError.",
+    "The second attempt builds 'DD.MM.YYYY' and passes it to fromisoformat, which never accepts that format, so '01.02.2026' and '1.2.2026' always fail."
+  ],
+  "feedback_for_coder": "FAILED: ruff F821 'Undefined name pytest' in german_date.py lines 20 and 22: delete the test functions from the file, it must contain only parse_german_date. The logic is also wrong: fromisoformat accepts '2026-02-01' (must raise) and never accepts '01.02.2026'. Use m = re.fullmatch(r'([0-9]{1,2})\\.([0-9]{1,2})\\.([0-9]{4})', text.strip()); raise ValueError if m is None, else return date(int(year), int(month), int(day)) (date() raises ValueError for '31.04.2026').",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1.2.2026\", date(2026, 2, 1)),\n    (\"  01.02.2026  \", date(2026, 2, 1)),\n    (\"29.02.2028\", date(2028, 2, 29)),\n    (\"31.12.2026\", date(2026, 12, 31)),\n])\ndef test_valid_more(text, expected):\n    assert parse_german_date(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\n    \"29.02.2026\", \"01.02.26\", \"01/02/2026\", \"01-02-2026\", \"01.02.2026 extra\",\n    \"001.02.2026\", \"01.02.02026\", \"\", \"20260201\", \"\\u0661.02.2026\",\n])\ndef test_invalid_more(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n"
+}

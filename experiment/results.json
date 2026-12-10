@@ -1,0 +1,137 @@
+{
+  "model": "qwen2.5-coder:7b",
+  "options": {
+    "temperature": 0.15,
+    "num_ctx": 8192
+  },
+  "seeds": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "n_tasks": 10,
+  "tasks_per_seed": {
+    "1": 10,
+    "2": 10,
+    "3": 10,
+    "4": 10,
+    "5": 10
+  },
+  "generated_at": "2026-12-10T13:42:47+00:00",
+  "conditions": {
+    "a_single_attempt": {
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_seed": {
+        "1": 0.6,
+        "2": 0.4,
+        "3": 0.4,
+        "4": 0.5,
+        "5": 0.4
+      },
+      "mean": 0.46,
+      "std": 0.08944271909999157
+    },
+    "b_machine_feedback": {
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_seed": {
+        "1": 0.6,
+        "2": 0.5,
+        "3": 0.4,
+        "4": 0.5,
+        "5": 0.4
+      },
+      "mean": 0.48,
+      "std": 0.08366600265340754
+    },
+    "c_with_reviewer": {
+      "seeds": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "per_seed": {
+        "1": 0.9,
+        "2": 0.9,
+        "3": 1.0,
+        "4": 0.9,
+        "5": 0.9
+      },
+      "mean": 0.92,
+      "std": 0.04472135954999579,
+      "complete": true
+    }
+  },
+  "secondary": {
+    "b_visible_green": 0.62,
+    "mean_attempts": 1.78,
+    "median_seconds_per_attempt": 71.72
+  },
+  "per_task": {
+    "E01": {
+      "a_single_attempt": 0.4,
+      "b_machine_feedback": 0.4,
+      "c_with_reviewer": 1.0
+    },
+    "E02": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": 0.2
+    },
+    "E03": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": 1.0
+    },
+    "E04": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": 1.0
+    },
+    "E05": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.2,
+      "c_with_reviewer": 1.0
+    },
+    "E06": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": 1.0
+    },
+    "E07": {
+      "a_single_attempt": 0.8,
+      "b_machine_feedback": 0.8,
+      "c_with_reviewer": 1.0
+    },
+    "E08": {
+      "a_single_attempt": 1.0,
+      "b_machine_feedback": 1.0,
+      "c_with_reviewer": 1.0
+    },
+    "E09": {
+      "a_single_attempt": 0.4,
+      "b_machine_feedback": 0.4,
+      "c_with_reviewer": 1.0
+    },
+    "E10": {
+      "a_single_attempt": 0.0,
+      "b_machine_feedback": 0.0,
+      "c_with_reviewer": 1.0
+    }
+  }
+}

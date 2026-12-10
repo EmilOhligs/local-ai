@@ -1,0 +1,24 @@
+{
+  "task_id": "E09",
+  "task": {
+    "id": "E09",
+    "goal": "Replace e-mail addresses in a text by a placeholder.",
+    "target_file": "redact.py",
+    "signature": "def redact_emails(text: str) -> str:",
+    "requirements": [
+      "An e-mail address is: a local part of one or more characters from letters, digits and . _ % + -, then @, then one or more domain labels separated by dots, each label made of letters, digits and hyphens, then a dot and a top-level domain of at least two letters.",
+      "Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address (for example a final period), stays unchanged.",
+      "Text without addresses is returned unchanged; an empty string returns an empty string.",
+      "Standard library only."
+    ],
+    "context": "Removes personal data from documents before they are sent to an AI model.",
+    "tests_file": "test_redact.py",
+    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n\n\n\n\ndef test_subdomain():\n    assert redact_emails(\"Mail anna.b@mail.example.co.uk now\") == \"Mail [EMAIL] now\"\n\n\ndef test_final_period_kept():\n    assert redact_emails(\"Write to bob@example.com.\") == \"Write to [EMAIL].\"\n\n\ndef test_multiple_addresses():\n    assert redact_emails(\"a@x.de, b_c+d@sub-1.example.org\") == \"[EMAIL], [EMAIL]\"\n\n\ndef test_empty():\n    assert redact_emails(\"\") == \"\"\n\n\ndef test_pipe_is_not_part_of_tld():\n    assert redact_emails(\"x@example.co|m\") == \"[EMAIL]|m\"\n\n\ndef test_no_single_letter_tld():\n    assert redact_emails(\"x@example.c\") == \"x@example.c\"\n\n\n\n\ndef test_local_part_starting_with_punctuation():\n    assert redact_emails(\"-anna@example.com\") == \"[EMAIL]\"\n    assert redact_emails(\"Mail .anna@example.com\") == \"Mail [EMAIL]\"\n\n\ndef test_address_after_non_ascii_letter_is_redacted():\n    assert \"example.com\" not in redact_emails(\"m\\u00fcller@example.com\")\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- An e-mail address is correctly identified and replaced by [EMAIL].\n- All other text, including punctuation directly after an address, stays unchanged.\n- Text without addresses is returned unchanged.\n- An empty string returns an empty string.\n- Standard library only.\n- Non-ASCII characters in the local part are correctly handled.\n- Leading punctuation in the local part is correctly redacted.\n- The pattern does not match non-address substrings.",
+  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])'\n    return re.sub(email_pattern, '[EMAIL]', text)\n",
+  "revision": 2
+}

@@ -1,0 +1,16 @@
+{
+  "id": "E01",
+  "goal": "Check whether an IBAN is valid.",
+  "target_file": "iban.py",
+  "signature": "def iban_is_valid(iban: str) -> bool:",
+  "requirements": [
+    "Spaces anywhere in the input are ignored; letters are accepted in upper or lower case.",
+    "After removing spaces, the IBAN has 15 to 34 characters: two letters (country), two digits (check digits), then only ASCII letters and digits.",
+    "Valid means the ISO 7064 MOD 97-10 check holds: move the first four characters to the end, replace each letter by two digits (A=10 ... Z=35), and the resulting number modulo 97 equals 1.",
+    "Returns True or False; never raises for any string input.",
+    "Standard library only."
+  ],
+  "context": "Used to validate payment details before they are stored.",
+  "tests_file": "test_iban.py",
+  "tests": "import pytest\n\nfrom iban import iban_is_valid\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013000\", \"GB82WEST12345698765432\"])\ndef test_valid(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013001\", \"\", \"DE89\"])\ndef test_invalid(iban):\n    assert iban_is_valid(iban) is False\n\n\n\n\n@pytest.mark.parametrize(\"iban\", [\"de89370400440532013000\", \"DE89 3704 0044 0532 0130 00\", \" GB82 WEST 1234 5698 7654 32 \"])\ndef test_spaces_and_lower_case_accepted(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE89370400440532013\\u00b200\",\n    \"DE89370400440532013\\u00e400\",\n    \"DE\\u0668\\u0669370400440532013000\",\n    \"\\u00c4E89370400440532013000\",\n])\ndef test_non_ascii_is_invalid_and_never_raises(iban):\n    assert iban_is_valid(iban) is False\n\n\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"GB82WE\\u017fT12345698765432\",\n    \"gb82we\\u017ft12345698765432\",\n    \"GB82WE\\ufb0612345698765432\",\n])\ndef test_non_ascii_that_upper_cases_to_ascii_is_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+}

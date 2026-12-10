@@ -1,0 +1,11 @@
+{
+  "task_id": "E10",
+  "verdict": "REVISE",
+  "issues": [
+    "Test functions were written into german_date.py; pytest is not imported there, so ruff fails with F821 (machine check red).",
+    "The parser uses date.fromisoformat, i.e. YYYY-MM-DD; '01.02.2026' raises and '2026-02-01' would be accepted, the opposite of the task.",
+    "One-digit day/month, whitespace, two-digit years, other separators and extra text are not handled."
+  ],
+  "feedback_for_coder": "FAILED: ruff F821 'Undefined name pytest' in german_date.py lines 15/17. (1) Delete all test functions from german_date.py; the file contains only the import and parse_german_date. (2) Do not use fromisoformat. Strip the text, then m = re.fullmatch(r'([0-9]{1,2})\\.([0-9]{1,2})\\.([0-9]{4})', text); if there is no match raise ValueError. (3) Return date(int(year), int(month), int(day)); date() itself raises ValueError for '31.04.2026' or '29.02.2026'.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"text\", [\"1.2.2026\", \"01.02.2026\", \"  1.02.2026  \", \"01.2.2026\"])\ndef test_valid_variants(text):\n    assert parse_german_date(text) == date(2026, 2, 1)\n\n\ndef test_leap_day():\n    assert parse_german_date(\"29.02.2024\") == date(2024, 2, 29)\n\n\n@pytest.mark.parametrize(\"text\", [\n    \"\", \"29.02.2026\", \"32.01.2026\", \"01.13.2026\", \"00.01.2026\",\n    \"01.02.26\", \"01.02.02026\", \"001.02.2026\", \"01/02/2026\", \"01-02-2026\",\n    \"01.02.2026 x\", \"am 01.02.2026\", \"1.2.2026.\", \"\\u0661.2.2026\",\n])\ndef test_more_invalid(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n"
+}

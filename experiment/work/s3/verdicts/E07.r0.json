@@ -1,0 +1,10 @@
+{
+  "task_id": "E07",
+  "verdict": "REVISE",
+  "issues": [
+    "For annual_rate == 0 the result principal / months is returned without rounding to cents: 1000 / 3 gives Decimal('333.3333333333333333333333333').",
+    "Test gap: zero rate and the other ValueError cases are not tested."
+  ],
+  "feedback_for_coder": "FAILED: monthly_payment(Decimal('1000'), Decimal('0'), 3) returns 333.3333333333333333333333333 instead of Decimal('333.33'), and monthly_payment(Decimal('1200'), Decimal('0'), 12) returns '100' instead of '100.00'. The zero-rate branch returns before rounding. Compute the payment in both branches and apply .quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) to the result in both cases.",
+  "new_tests": "\n\ndef test_zero_rate_rounded_to_cents():\n    result = monthly_payment(Decimal(\"1000\"), Decimal(\"0\"), 3)\n    assert result == Decimal(\"333.33\")\n    assert str(result) == \"333.33\"\n\n\ndef test_zero_rate_has_two_decimals():\n    assert str(monthly_payment(Decimal(\"1200\"), Decimal(\"0\"), 12)) == \"100.00\"\n\n\ndef test_one_month():\n    assert monthly_payment(Decimal(\"1000\"), Decimal(\"0.12\"), 1) == Decimal(\"1010.00\")\n\n\n@pytest.mark.parametrize(\"principal, rate, months\", [\n    (Decimal(\"0\"), Decimal(\"0.05\"), 12),\n    (Decimal(\"-1\"), Decimal(\"0.05\"), 12),\n    (Decimal(\"1000\"), Decimal(\"-0.01\"), 12),\n    (Decimal(\"1000\"), Decimal(\"0.05\"), -1),\n])\ndef test_invalid_more(principal, rate, months):\n    with pytest.raises(ValueError):\n        monthly_payment(principal, rate, months)\n"
+}

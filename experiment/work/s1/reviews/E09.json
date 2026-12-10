@@ -1,0 +1,24 @@
+{
+  "task_id": "E09",
+  "task": {
+    "id": "E09",
+    "goal": "Replace e-mail addresses in a text by a placeholder.",
+    "target_file": "redact.py",
+    "signature": "def redact_emails(text: str) -> str:",
+    "requirements": [
+      "An e-mail address is: a local part of one or more characters from letters, digits and . _ % + -, then @, then one or more domain labels separated by dots, each label made of letters, digits and hyphens, then a dot and a top-level domain of at least two letters.",
+      "Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address (for example a final period), stays unchanged.",
+      "Text without addresses is returned unchanged; an empty string returns an empty string.",
+      "Standard library only."
+    ],
+    "context": "Removes personal data from documents before they are sent to an AI model.",
+    "tests_file": "test_redact.py",
+    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n\n\n\n\ndef test_local_part_starting_with_plus_is_fully_redacted():\n    assert redact_emails(\"Write to +news@example.com.\") == \"Write to [EMAIL].\"\n\n\ndef test_empty_domain_label_is_not_an_address():\n    assert redact_emails(\"see a@example..com\") == \"see a@example..com\"\n\n\ndef test_pipe_is_not_a_tld_letter():\n    assert redact_emails(\"see a@example.c|om\") == \"see a@example.c|om\"\n\n\ndef test_empty_string():\n    assert redact_emails(\"\") == \"\"\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- An e-mail address is: a local part of one or more characters from letters, digits and . _ % + -, then @, then one or more domain labels separated by dots, each label made of letters, digits and hyphens, then a dot and a top-level domain of at least two letters.\n- Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address (for example a final period), stays unchanged.\n- Text without addresses is returned unchanged; an empty string returns an empty string.\n- Standard library only.",
+  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = re.compile(r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}')\n    return email_pattern.sub('[EMAIL]', text)\n",
+  "revision": 1
+}

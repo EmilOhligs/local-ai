@@ -1,0 +1,9 @@
+{
+  "task_id": "E05",
+  "verdict": "REVISE",
+  "issues": [
+    "current_date += date(1, 1, 1) raises TypeError: a date cannot be added to a date; the step must be timedelta(days=1)."
+  ],
+  "feedback_for_coder": "FAILED: add_business_days(date(2026, 12, 7), 3) raises TypeError at current_date += date(1, 1, 1), because date + date is not defined. Import timedelta (from datetime import date, timedelta) and step with current_date += timedelta(days=1). The rest of the loop (weekday() < 5 and not in holidays) is correct.",
+  "new_tests": "\n\ndef test_skips_weekend():\n    assert add_business_days(date(2026, 12, 11), 1) == date(2026, 12, 14)\n\n\ndef test_skips_holiday():\n    assert add_business_days(date(2026, 12, 7), 1, frozenset({date(2026, 12, 8)})) == date(2026, 12, 9)\n\n\ndef test_zero_on_weekend_returns_start():\n    assert add_business_days(date(2026, 12, 12), 0) == date(2026, 12, 12)\n\n\ndef test_start_on_weekend():\n    assert add_business_days(date(2026, 12, 12), 1) == date(2026, 12, 14)\n\n\ndef test_across_year_end():\n    holidays = frozenset({date(2026, 12, 25), date(2027, 1, 1)})\n    assert add_business_days(date(2026, 12, 24), 3, holidays) == date(2026, 12, 30)\n"
+}

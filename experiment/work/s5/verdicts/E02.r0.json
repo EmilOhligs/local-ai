@@ -1,0 +1,12 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Luhn algorithm is wrong: every second digit from the right is never doubled, so 'US0378331005' returns False (visible test red).",
+    "digit_map covers chr(55)..chr(90), so the digits '7', '8', '9' are mapped to '0', '1', '2'.",
+    "isin.strip() makes leading/trailing whitespace valid, which the task forbids.",
+    "Structure is not checked: first two characters must be letters, the last a digit, all nine middle characters A-Z or 0-9; non-ASCII digits must be rejected."
+  ],
+  "feedback_for_coder": "FAILED: test_valid[US0378331005] returns False. (1) Do not strip: if the input is not exactly 12 characters matching [A-Z]{2}[A-Z0-9]{9}[0-9] (check with re.fullmatch, ASCII only), return False. (2) Map only letters: A=10 ... Z=35 (int(c, 36) for letters); digits stay as they are. Your map starts at chr(55)='7' and turns 7, 8, 9 into 0, 1, 2. (3) Luhn: going from the rightmost digit, double every second digit (positions 2, 4, 6 ... from the right), subtract 9 if the result is above 9, sum all digits; valid if the sum % 10 == 0.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"isin\", [\"US0378331005\", \"DE0007164600\", \"AU0000XVGZA3\", \"GB0002634946\"])\ndef test_valid_luhn_with_digits_7_8_9_and_letters(isin):\n    assert isin_is_valid(isin) is True\n\n\n@pytest.mark.parametrize(\"isin\", [\n    \"us0378331005\",\n    \" US0378331005\",\n    \"US0378331005 \",\n    \"US0378331005\\n\",\n    \"120378331005\",\n    \"US037833100A\",\n    \"US03783310-5\",\n    \"US0378331004\",\n    \"AU0000XVGZA4\",\n    \"DE000716460\\u0660\",\n])\ndef test_invalid_format_or_check_digit(isin):\n    assert isin_is_valid(isin) is False\n"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "E10",
+  "goal": "Parse a date written in German notation.",
+  "target_file": "german_date.py",
+  "signature": "def parse_german_date(text: str) -> date:",
+  "requirements": [
+    "Format DD.MM.YYYY; day and month may have one or two digits, the year has exactly four digits (\"1.2.2026\" and \"01.02.2026\" are both 1 February 2026).",
+    "Leading and trailing whitespace is ignored.",
+    "Dates that do not exist (\"31.04.2026\", \"29.02.2026\") raise ValueError.",
+    "Any other format raises ValueError, including two-digit years, other separators and extra text.",
+    "The import `from datetime import date` is required; standard library only."
+  ],
+  "context": "Reads dates from German contracts.",
+  "tests_file": "test_german_date.py",
+  "tests": "from datetime import date\n\nimport pytest\n\nfrom german_date import parse_german_date\n\n\ndef test_valid():\n    assert parse_german_date(\"01.02.2026\") == date(2026, 2, 1)\n\n\n@pytest.mark.parametrize(\"text\", [\"2026-02-01\", \"31.04.2026\"])\ndef test_invalid(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n\n\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1.2.2026\", date(2026, 2, 1)),\n    (\"  01.02.2026  \", date(2026, 2, 1)),\n    (\"29.02.2028\", date(2028, 2, 29)),\n    (\"31.12.1999\", date(1999, 12, 31)),\n])\ndef test_valid_more(text, expected):\n    assert parse_german_date(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\"29.02.2026\", \"01.02.26\", \"01/02/2026\", \"01-02-2026\", \"01.02.2026 extra\", \"am 01.02.2026\", \"001.02.2026\", \"01.02.02026\", \"\", \"1.2.226\", \"\\uff10\\uff11.02.2026\", \"00.01.2026\", \"01.13.2026\"])\ndef test_invalid_more(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n"
+}

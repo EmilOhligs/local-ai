@@ -1,0 +1,9 @@
+{
+  "task_id": "E03",
+  "verdict": "ACCEPT",
+  "issues": [
+    "Minor, not blocking: the grouping check after the regex can never fail because the regex already enforces the grouping; it is dead code."
+  ],
+  "feedback_for_coder": "FAILED: none",
+  "new_tests": ""
+}

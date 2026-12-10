@@ -1,0 +1,4 @@
+Attempt 1: red in 58.6 s: F821 Undefined name `test_valid`
+Attempt 2: red in 51.2 s: F
+Attempt 3: red in 61.0 s: F
+Attempt 1: green in 64.2 s
