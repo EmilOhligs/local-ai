@@ -4,20 +4,31 @@ A small local coding model writes the code, a larger model plans and reviews it.
 
 ## How it works
 
+Each task goes through two checking stages in a row. Stage 1 is automatic; stage 2 is a review by Claude that can send the task back into stage 1.
+
 ```
-Claude (planner) ──tasks/T01.json──▶ runner.py ──▶ Ollama (qwen2.5-coder:7b)
-                                       │
-                         Stage 1: machine check, up to 3 attempts
-                         answer format · ruff · pytest, in a sandbox
-                                       │
-                         reviews/T01.json ──▶ Claude (reviewer)
-                                       │
-                         verdicts/T01.json: ACCEPT | REVISE | REPLAN
+Claude (planner) writes tasks/T01.json
+        │
+        ▼
+Stage 1: machine check, runner.py, up to 3 attempts
+  qwen2.5-coder:7b writes the code ──▶ answer format · ruff · pytest (sandbox)
+        ▲                                        │
+        └──────── red: "FAILED: <error>" ────────┘
+        │
+        │ green, or red after 3 attempts
+        ▼
+reviews/T01.json ──▶ Stage 2: Claude (reviewer) ──▶ verdicts/T01.json
+                                                     │
+        ┌────────────────────────────────────────────┤
+        │                                            │
+     REVISE: feedback + new tests            ACCEPT: done
+     back to stage 1 (max. 2 times)          REPLAN: task is rewritten
 ```
 
+- **Stage 1, machine check.** `runner.py` sends the task to the local model, parses its answer and runs the checks in a sandbox. The local model does not judge its own code: a script does. A failure goes back to the model as `FAILED: <error>`, up to three attempts. Then the result goes to review, green or red.
+- **Stage 2, review.** Claude reads the review file (task, code, last error, attempts) and decides. `REVISE` sends concrete feedback and new tests back to the model; the revised code runs through stage 1 again, with up to three new attempts, and is reviewed again. A task gets at most two `REVISE` rounds.
 - **Files are the interface.** Tasks, reviews and verdicts are JSON files; there is no API key and no server between the two models. Contracts and status rules are in [PLAN.md](PLAN.md), the reviewer's instructions in [CLAUDE.md](CLAUDE.md) and [prompts/review.md](prompts/review.md).
-- **Machine feedback first.** `runner.py` sends the task to the local model, parses its answer, and runs the checks. A failure goes back to the model as `FAILED: <error>`, up to three attempts.
-- **Review second.** The reviewer sees only green code or three red attempts. `REVISE` sends concrete feedback and new tests back to the model, at most twice per task.
+- **The experiment compares the stages.** Condition (a) is the first attempt of stage 1, condition (b) is stage 1 alone, condition (c) is stage 1 plus stage 2; see [Results](#results).
 - **The model's code is sandboxed.** No network, writes only to the workspace and the temp folder, the home folder hidden except the project: `sandbox-exec` with [sandbox.sb](sandbox.sb) on macOS, `bwrap` (bubblewrap) on Linux.
 - **A Streamlit UI** (`app.py`) shows tasks, logs, reviews and verdicts, and offers a plain chat with the local model.
 
@@ -43,16 +54,16 @@ The experiment uses ten small, fully specified tasks from finance and legal back
 
 | Task | Function | Goal | (a) | (b) | (c) |
 |---|---|---|---|---|---|
-| [E01](experiment/tasks/E01.json) | `iban_is_valid` | Check whether an IBAN is valid. | 0.4 | 0.4 | 1.0 |
-| [E02](experiment/tasks/E02.json) | `isin_is_valid` | Check whether an ISIN (securities identification number) is valid. | 0.0 | 0.0 | 0.2 |
-| [E03](experiment/tasks/E03.json) | `parse_amount` | Parse an amount written in German notation into a Decimal. | 0.0 | 0.0 | 1.0 |
-| [E04](experiment/tasks/E04.json) | `round_cents` | Round a Decimal amount to cents using banker's rounding. | 1.0 | 1.0 | 1.0 |
-| [E05](experiment/tasks/E05.json) | `add_business_days` | Add a number of business days to a date. | 0.0 | 0.2 | 1.0 |
-| [E06](experiment/tasks/E06.json) | `days_30e_360` | Count days between two dates under the 30E/360 convention. | 1.0 | 1.0 | 1.0 |
-| [E07](experiment/tasks/E07.json) | `monthly_payment` | Compute the monthly payment of an annuity loan. | 0.8 | 0.8 | 1.0 |
-| [E08](experiment/tasks/E08.json) | `split_gross` | Split a gross amount into net amount and VAT. | 1.0 | 1.0 | 1.0 |
-| [E09](experiment/tasks/E09.json) | `redact_emails` | Replace e-mail addresses in a text by a placeholder. | 0.4 | 0.4 | 1.0 |
-| [E10](experiment/tasks/E10.json) | `parse_german_date` | Parse a date written in German notation. | 0.0 | 0.0 | 1.0 |
+| [E01](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E01.json) | `iban_is_valid` | Check whether an IBAN is valid. | 0.4 | 0.4 | 1.0 |
+| [E02](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E02.json) | `isin_is_valid` | Check whether an ISIN (securities identification number) is valid. | 0.0 | 0.0 | 0.2 |
+| [E03](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E03.json) | `parse_amount` | Parse an amount written in German notation into a Decimal. | 0.0 | 0.0 | 1.0 |
+| [E04](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E04.json) | `round_cents` | Round a Decimal amount to cents using banker's rounding. | 1.0 | 1.0 | 1.0 |
+| [E05](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E05.json) | `add_business_days` | Add a number of business days to a date. | 0.0 | 0.2 | 1.0 |
+| [E06](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E06.json) | `days_30e_360` | Count days between two dates under the 30E/360 convention. | 1.0 | 1.0 | 1.0 |
+| [E07](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E07.json) | `monthly_payment` | Compute the monthly payment of an annuity loan. | 0.8 | 0.8 | 1.0 |
+| [E08](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E08.json) | `split_gross` | Split a gross amount into net amount and VAT. | 1.0 | 1.0 | 1.0 |
+| [E09](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E09.json) | `redact_emails` | Replace e-mail addresses in a text by a placeholder. | 0.4 | 0.4 | 1.0 |
+| [E10](https://github.com/EmilOhligs/local-ai/blob/main/experiment/tasks/E10.json) | `parse_german_date` | Parse a date written in German notation. | 0.0 | 0.0 | 1.0 |
 
 ## Results
 
