@@ -1,0 +1,17 @@
+{
+  "id": "E03",
+  "goal": "Parse an amount written in German notation into a Decimal.",
+  "target_file": "amount.py",
+  "signature": "def parse_amount(text: str) -> Decimal:",
+  "requirements": [
+    "Format: optional leading minus, integer part, optional decimal part of exactly two digits after a comma. Example: \"1.234,56\" is Decimal(\"1234.56\").",
+    "The integer part either has no separators, or groups of exactly three digits separated by dots with a first group of one to three digits (\"1.234.567\").",
+    "An optional suffix \" €\" (one space, then the euro sign) is allowed.",
+    "Leading and trailing whitespace is ignored.",
+    "Anything else raises ValueError, including an empty string, a single decimal digit (\"1,5\"), a dot as decimal separator (\"12.50\") and wrong grouping (\"12.34\").",
+    "The import `from decimal import Decimal` is required; standard library only."
+  ],
+  "context": "Reads amounts from German invoices.",
+  "tests_file": "test_amount.py",
+  "tests": "from decimal import Decimal\n\nimport pytest\n\nfrom amount import parse_amount\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1.234,56\", Decimal(\"1234.56\")),\n    (\"12\", Decimal(\"12\")),\n    (\"-5,00 €\", Decimal(\"-5.00\")),\n])\ndef test_valid(text, expected):\n    assert parse_amount(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\"\", \"abc\", \"12.50\"])\ndef test_invalid(text):\n    with pytest.raises(ValueError):\n        parse_amount(text)\n\n\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"-5,00 \\u20ac\", Decimal(\"-5.00\")),\n    (\"-1.234,56\", Decimal(\"-1234.56\")),\n    (\"1.234.567,00\", Decimal(\"1234567.00\")),\n    (\"1.234\", Decimal(\"1234\")),\n    (\"1234,56\", Decimal(\"1234.56\")),\n    (\"  12,30 \\u20ac  \", Decimal(\"12.30\")),\n    (\"0,05\", Decimal(\"0.05\")),\n])\ndef test_valid_more(text, expected):\n    assert parse_amount(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\"1,5\", \"12.34\", \"12.34,00\", \"1234.567,00\", \".123,00\", \"1.23,00\", \"1,234\", \"1e5\", \"NaN\", \"+5\", \"-\", \"5\\u20ac\", \"5  \\u20ac\", \"1 234,00\", \"\\uff11\\uff12\", \"--5\", \"5,00 \\u20ac \\u20ac\"])\ndef test_invalid_more(text):\n    with pytest.raises(ValueError):\n        parse_amount(text)\n"
+}

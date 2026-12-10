@@ -1,0 +1,12 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Luhn step is wrong: doubled digits greater than 9 are not reduced (subtract 9 or add their digits), so valid ISINs like US0378331005 are rejected (machine check red).",
+    "isin.strip() makes ISINs with leading or trailing whitespace valid, which the requirements forbid.",
+    "isupper() does not check the structure: no check that the first two characters are letters and the last is a digit, and non-ASCII characters (e.g. 'É') pass and then break the conversion.",
+    "Tests do not cover whitespace, structure or non-ASCII input."
+  ],
+  "feedback_for_coder": "FAILED: Valid ISIN 'US0378331005' returns False. Cause: in the Luhn sum a doubled digit above 9 must be replaced by the sum of its digits (equivalently subtract 9); your code adds the doubled value directly. Doubling every second digit from the right, starting with the second-to-last, is correct. Also: (1) remove isin.strip(); ' US0378331005' must return False. (2) Replace the isupper() check by re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]', isin) so only ASCII uppercase letters and digits in the right places pass; return False otherwise. Build the digit string with str(ord(c) - 55) for letters only after that check.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"isin\", [\" US0378331005\", \"US0378331005 \", \"\\tDE0007164600\", \"us0378331005\"])\ndef test_whitespace_and_lower_case_invalid(isin):\n    assert isin_is_valid(isin) is False\n\n\n@pytest.mark.parametrize(\"isin\", [\"1S0378331005\", \"U10378331005\", \"US037833100A\", \"\\u00c9S0378331005\", \"US03783310\\u00b25\"])\ndef test_structure_and_non_ascii_invalid(isin):\n    assert isin_is_valid(isin) is False\n"
+}

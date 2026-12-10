@@ -1,0 +1,12 @@
+{
+  "task_id": "E03",
+  "verdict": "REVISE",
+  "issues": [
+    "A leading minus is not handled when a comma is present: '-5,00 €' raises ValueError.",
+    "Grouping is not checked: '12.34,00' is accepted, '1.234.567,00' is rejected, and '1.234' (grouped integer without decimals) is rejected although it is valid.",
+    "Without a comma the text goes straight to Decimal(): 'abc' raises decimal.InvalidOperation (not a ValueError subclass), and '1e5', 'NaN', '+5', ' 5' inside or full-width digits are accepted.",
+    "str.isdigit() accepts non-ASCII digits."
+  ],
+  "feedback_for_coder": "FAILED: Validate the whole string with one ASCII-only regular expression before converting, e.g. after strip() and removing an optional ' €' suffix: re.fullmatch(r'(-?)([0-9]{1,3}(?:\\.[0-9]{3})+|[0-9]+)(?:,([0-9]{2}))?', text). If it does not match, raise ValueError. Then remove the dots from the integer part and build Decimal(sign + integer + ('.' + decimals if present)). Currently '-5,00 €' raises, '12.34,00' is accepted, '1.234.567,00' and '1.234' are rejected, and parse_amount('abc') raises decimal.InvalidOperation instead of ValueError.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"-5,00 \\u20ac\", Decimal(\"-5.00\")),\n    (\"-1.234,56\", Decimal(\"-1234.56\")),\n    (\"1.234.567,00\", Decimal(\"1234567.00\")),\n    (\"1.234\", Decimal(\"1234\")),\n    (\"1234,56\", Decimal(\"1234.56\")),\n    (\"  12,30 \\u20ac  \", Decimal(\"12.30\")),\n    (\"0,05\", Decimal(\"0.05\")),\n])\ndef test_valid_more(text, expected):\n    assert parse_amount(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\"1,5\", \"12.34\", \"12.34,00\", \"1234.567,00\", \".123,00\", \"1.23,00\", \"1,234\", \"1e5\", \"NaN\", \"+5\", \"-\", \"5\\u20ac\", \"5  \\u20ac\", \"1 234,00\", \"\\uff11\\uff12\", \"--5\", \"5,00 \\u20ac \\u20ac\"])\ndef test_invalid_more(text):\n    with pytest.raises(ValueError):\n        parse_amount(text)\n"
+}

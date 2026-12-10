@@ -1,0 +1,12 @@
+{
+  "task_id": "E10",
+  "verdict": "REVISE",
+  "issues": [
+    "Test functions were put into german_date.py; 'pytest' is undefined there, so ruff fails (F821) and the machine check is red.",
+    "date.fromisoformat accepts '2026-02-01', which must raise ValueError.",
+    "The fallback ignores the year (always 2000) and slices fixed positions, so '1.2.2026' and two-digit years or other separators are handled wrongly.",
+    "Tests do not cover one-digit day/month, whitespace, leap years or wrong separators and extra text."
+  ],
+  "feedback_for_coder": "FAILED: german_date.py contains test functions using pytest (ruff F821 'Undefined name pytest'); the target file must contain only the function, no tests. The logic is also wrong: fromisoformat accepts '2026-02-01' (must raise) and the fallback always uses year 2000. Fix: s = text.strip(); m = re.fullmatch(r'([0-9]{1,2})\\.([0-9]{1,2})\\.([0-9]{4})', s); if not m: raise ValueError; return date(int(m[3]), int(m[2]), int(m[1])) (date() raises ValueError for 31.04.2026 and 29.02.2026). Do not use strptime (it accepts ' 1' with a space inside).",
+  "new_tests": "\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1.2.2026\", date(2026, 2, 1)),\n    (\"01.2.2026\", date(2026, 2, 1)),\n    (\" 31.12.2026\\n\", date(2026, 12, 31)),\n    (\"29.02.2024\", date(2024, 2, 29)),\n])\ndef test_more_valid(text, expected):\n    assert parse_german_date(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\n    \"29.02.2026\", \"01.02.26\", \"01/02/2026\", \"01-02-2026\", \"01.02.2026 extra\",\n    \"Am 01.02.2026\", \"001.02.2026\", \"01.02.02026\", \"\", \"1. 2.2026\", \"\\u0661.02.2026\",\n])\ndef test_more_invalid(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n"
+}

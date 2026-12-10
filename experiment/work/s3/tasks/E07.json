@@ -1,0 +1,16 @@
+{
+  "id": "E07",
+  "goal": "Compute the monthly payment of an annuity loan.",
+  "target_file": "annuity.py",
+  "signature": "def monthly_payment(principal: Decimal, annual_rate: Decimal, months: int) -> Decimal:",
+  "requirements": [
+    "annual_rate is a fraction (Decimal(\"0.06\") means 6 % per year); the monthly rate r is annual_rate / 12.",
+    "For r > 0 the payment is principal * r / (1 - (1 + r) ** -months); for annual_rate == 0 it is principal / months.",
+    "Compute with Decimal throughout (no float) and round the result to cents with ROUND_HALF_UP.",
+    "principal <= 0, annual_rate < 0 or months < 1 raise ValueError.",
+    "The import `from decimal import Decimal` is required; standard library only."
+  ],
+  "context": "Loan calculator for a client-facing worksheet.",
+  "tests_file": "test_annuity.py",
+  "tests": "from decimal import Decimal\n\nimport pytest\n\nfrom annuity import monthly_payment\n\n\ndef test_standard():\n    assert monthly_payment(Decimal(\"100000\"), Decimal(\"0.06\"), 360) == Decimal(\"599.55\")\n\n\ndef test_invalid():\n    with pytest.raises(ValueError):\n        monthly_payment(Decimal(\"1000\"), Decimal(\"0.05\"), 0)\n\n\n\n\ndef test_zero_rate_rounded_to_cents():\n    result = monthly_payment(Decimal(\"1000\"), Decimal(\"0\"), 3)\n    assert result == Decimal(\"333.33\")\n    assert str(result) == \"333.33\"\n\n\ndef test_zero_rate_has_two_decimals():\n    assert str(monthly_payment(Decimal(\"1200\"), Decimal(\"0\"), 12)) == \"100.00\"\n\n\ndef test_one_month():\n    assert monthly_payment(Decimal(\"1000\"), Decimal(\"0.12\"), 1) == Decimal(\"1010.00\")\n\n\n@pytest.mark.parametrize(\"principal, rate, months\", [\n    (Decimal(\"0\"), Decimal(\"0.05\"), 12),\n    (Decimal(\"-1\"), Decimal(\"0.05\"), 12),\n    (Decimal(\"1000\"), Decimal(\"-0.01\"), 12),\n    (Decimal(\"1000\"), Decimal(\"0.05\"), -1),\n])\ndef test_invalid_more(principal, rate, months):\n    with pytest.raises(ValueError):\n        monthly_payment(principal, rate, months)\n"
+}

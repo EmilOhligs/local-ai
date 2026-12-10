@@ -1,0 +1,11 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Luhn is implemented wrongly: doubled values above 9 are not reduced (digit sum or minus 9), so the valid ISIN US0378331005 is rejected.",
+    "isin.strip() removes whitespace, but leading or trailing whitespace must make the ISIN invalid.",
+    "The structure is not checked: isupper() does not require two letters first, letters or digits in the middle and a digit last, and accepts non-ASCII uppercase letters."
+  ],
+  "feedback_for_coder": "FAILED: (1) Luhn: walk the digit string from the right, double every second digit starting with the second from the right, and if a doubled value is greater than 9 subtract 9 before adding it; US0378331005 must return True. (2) Do not strip: isin_is_valid(' US0378331005') and isin_is_valid('US0378331005\\n') must return False. (3) Check the structure explicitly and ASCII only, e.g. re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]', isin); otherwise return False. Letter conversion stays A=10 ... Z=35.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"isin\", [\"DE000BAY0017\", \"IE00B4L5Y983\", \"US5949181045\"])\ndef test_valid_with_letters(isin):\n    assert isin_is_valid(isin) is True\n\n\n@pytest.mark.parametrize(\"isin\", [\" US0378331005\", \"US0378331005 \", \"US0378331005\\n\", \"us0378331005\", \"1S0378331005\", \"US037833100A\", \"\\u00c4S0378331005\", \"US03783310055\"])\ndef test_invalid_format(isin):\n    assert isin_is_valid(isin) is False\n"
+}

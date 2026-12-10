@@ -1,0 +1,25 @@
+{
+  "task_id": "E07",
+  "task": {
+    "id": "E07",
+    "goal": "Compute the monthly payment of an annuity loan.",
+    "target_file": "annuity.py",
+    "signature": "def monthly_payment(principal: Decimal, annual_rate: Decimal, months: int) -> Decimal:",
+    "requirements": [
+      "annual_rate is a fraction (Decimal(\"0.06\") means 6 % per year); the monthly rate r is annual_rate / 12.",
+      "For r > 0 the payment is principal * r / (1 - (1 + r) ** -months); for annual_rate == 0 it is principal / months.",
+      "Compute with Decimal throughout (no float) and round the result to cents with ROUND_HALF_UP.",
+      "principal <= 0, annual_rate < 0 or months < 1 raise ValueError.",
+      "The import `from decimal import Decimal` is required; standard library only."
+    ],
+    "context": "Loan calculator for a client-facing worksheet.",
+    "tests_file": "test_annuity.py",
+    "tests": "from decimal import Decimal\n\nimport pytest\n\nfrom annuity import monthly_payment\n\n\ndef test_standard():\n    assert monthly_payment(Decimal(\"100000\"), Decimal(\"0.06\"), 360) == Decimal(\"599.55\")\n\n\ndef test_invalid():\n    with pytest.raises(ValueError):\n        monthly_payment(Decimal(\"1000\"), Decimal(\"0.05\"), 0)\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- annual_rate is a fraction (Decimal(\"0.06\") means 6 % per year); the monthly rate r is annual_rate / 12: Implemented by calculating `r = annual_rate / 12`.\n- For r > 0 the payment is principal * r / (1 - (1 + r) ** -months); for annual_rate == 0 it is principal / months: Implemented with conditional logic.\n- Compute with Decimal throughout (no float) and round the result to cents with ROUND_HALF_UP: Implemented using `Decimal` and `quantize`.\n- principal <= 0, annual_rate < 0 or months < 1 raise ValueError: Implemented with conditional checks.\n- The import `from decimal import Decimal` is required; standard library only: The import statement is included at the top of the file.",
+  "code": "from decimal import Decimal, ROUND_HALF_UP\n\ndef monthly_payment(principal: Decimal, annual_rate: Decimal, months: int) -> Decimal:\n    if principal <= 0 or annual_rate < 0 or months < 1:\n        raise ValueError(\"Invalid input values\")\n    \n    if annual_rate == 0:\n        payment = principal / months\n    else:\n        r = annual_rate / 12\n        payment = principal * r / (1 - (1 + r) ** -months)\n    \n    return payment.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n",
+  "revision": 0
+}

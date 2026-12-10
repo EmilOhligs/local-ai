@@ -1,0 +1,10 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "The character checks use str.isalpha/isdigit/isalnum, which accept non-ASCII characters. An IBAN with an Arabic-Indic digit (U+0660) passes as valid because int() accepts it.",
+    "An IBAN with a superscript digit (U+00B2) passes isalnum() and then int() raises ValueError, violating 'never raises for any string input'."
+  ],
+  "feedback_for_coder": "FAILED: non-ASCII input. 'DE8937040044053201300\\u0660' returns True (must be False) and 'DE8937040044053201300\\u00b2' raises ValueError (must return False). Only ASCII letters A-Z and digits 0-9 are allowed after removing spaces: check every character against string.ascii_uppercase and string.digits (or re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}', s, re.ASCII)) before converting; keep the rest of the logic.",
+  "new_tests": "\n\ndef test_lowercase_and_spaces_accepted():\n    assert iban_is_valid(\"de89 3704 0044 0532 0130 00\") is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE8937040044053201300٠\",  # Arabic-Indic zero instead of ASCII 0\n    \"DE8937040044053201300²\",  # superscript two\n    \"DÄ89370400440532013000\",  # non-ASCII letter in the country code\n])\ndef test_non_ascii_is_invalid_and_never_raises(iban):\n    assert iban_is_valid(iban) is False\n"
+}

@@ -1,0 +1,10 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "str.isalpha/isdigit/isalnum accept non-ASCII characters: full-width digits such as '３' pass the format check and int() converts them, so a non-ASCII IBAN can be reported valid.",
+    "Superscript digits such as '²' pass isdigit() but int('²') raises ValueError, so the function raises instead of returning False (violates 'never raises')."
+  ],
+  "feedback_for_coder": "FAILED: The format check must allow only ASCII. str.isalpha(), str.isdigit() and str.isalnum() also accept Unicode letters and digits: iban_is_valid('DE89３70400440532013000') returns True (must be False) and iban_is_valid('DE²9370400440532013000') raises ValueError (must return False). Check characters explicitly, e.g. with re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]+', iban) after removing spaces and upper-casing, or compare against string.ascii_uppercase and string.digits. Keep the rest of the logic.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\"DE89\\uff13\" + \"70400440532013000\", \"DE\\u00b29370400440532013000\", \"DE89370400440532013\\u0660\\u0660\\u0660\"])\ndef test_non_ascii_is_invalid_and_does_not_raise(iban):\n    assert iban_is_valid(iban) is False\n\n\ndef test_spaces_and_lowercase():\n    assert iban_is_valid(\"de89 3704 0044 0532 0130 00\") is True\n"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "E01",
+  "goal": "Check whether an IBAN is valid.",
+  "target_file": "iban.py",
+  "signature": "def iban_is_valid(iban: str) -> bool:",
+  "requirements": [
+    "Spaces anywhere in the input are ignored; letters are accepted in upper or lower case.",
+    "After removing spaces, the IBAN has 15 to 34 characters: two letters (country), two digits (check digits), then only ASCII letters and digits.",
+    "Valid means the ISO 7064 MOD 97-10 check holds: move the first four characters to the end, replace each letter by two digits (A=10 ... Z=35), and the resulting number modulo 97 equals 1.",
+    "Returns True or False; never raises for any string input.",
+    "Standard library only."
+  ],
+  "context": "Used to validate payment details before they are stored.",
+  "tests_file": "test_iban.py",
+  "tests": "import pytest\n\nfrom iban import iban_is_valid\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013000\", \"GB82WEST12345698765432\"])\ndef test_valid(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013001\", \"\", \"DE89\"])\ndef test_invalid(iban):\n    assert iban_is_valid(iban) is False\n\n\n\n\ndef test_lowercase_and_spaces_accepted():\n    assert iban_is_valid(\"de89 3704 0044 0532 0130 00\") is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE8937040044053201300٠\",  # Arabic-Indic zero instead of ASCII 0\n    \"DE8937040044053201300²\",  # superscript two\n    \"DÄ89370400440532013000\",  # non-ASCII letter in the country code\n])\ndef test_non_ascii_is_invalid_and_never_raises(iban):\n    assert iban_is_valid(iban) is False\n\n\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"GB82WE\\u017fT12345698765432\",  # long s, upper() gives 'S'\n    \"GB17WE\\u0131S12345698765432\",  # dotless i, upper() gives 'I'\n])\ndef test_non_ascii_letters_that_uppercase_to_ascii_are_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+}

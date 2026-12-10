@@ -1,0 +1,9 @@
+{
+  "task_id": "E02",
+  "verdict": "REVISE",
+  "issues": [
+    "Luhn step still incomplete: a doubled digit greater than 9 must contribute n - 9 (its digit sum), the code adds the doubled value. This is why US0378331005 and the other valid ISINs fail, and US0378331006 passes. Format check and letter mapping are now correct."
+  ],
+  "feedback_for_coder": "FAILED: test_valid[US0378331005] returns False (also AU0000XVGZA3, GB0002634946, US5949181045 fail and US0378331006 returns True). Cause: in luhn_sum a doubled digit above 9 is added as is. Change only this step: for each digit compute n = int(digit) * (2 if i % 2 == len(digits) % 2 else 1), then use n - 9 if n > 9 else n, and sum these values. Keep the re.fullmatch check and digit_map unchanged.",
+  "new_tests": ""
+}

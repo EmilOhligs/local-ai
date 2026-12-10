@@ -96,14 +96,55 @@ All times UTC. Every run was started by hand (`workflow_dispatch`) after an expl
 | [2](https://github.com/EmilOhligs/local-ai/actions/runs/48152985983) | 2026-12-08 20:22 | 137 min | `experiment/run-1` | `73246bd` | machine | 1 2 3 | all | success | `experiment/run-2` | pilot, invalid (deviation 1) |
 | [3](https://github.com/EmilOhligs/local-ai/actions/runs/48181849470) | 2026-12-08 22:57 | 65 min | `main` | `293a8f1` | machine | 1 2 3 | all | success | `experiment/run-3` | stage 1 |
 | [4](https://github.com/EmilOhligs/local-ai/actions/runs/48199467904) | 2026-12-09 00:49 | 46 min | `experiment/run-3` | `064853b` | machine | 4 5 | all | success | `experiment/run-4` | stage 1 |
+| [5](https://github.com/EmilOhligs/local-ai/actions/runs/48280107905) | 2026-12-09 10:20 | 15 min | `experiment/run-4` | `304040a` | revise | 1 | — | success | `experiment/run-5` | stage 2, seed 1, round 1 |
+| [6](https://github.com/EmilOhligs/local-ai/actions/runs/48401520222) | 2026-12-09 20:46 | 12 min | `experiment/run-5` | `7b28ace` | revise | 1 | — | success | `experiment/run-6` | stage 2, seed 1, round 2 |
+| [7](https://github.com/EmilOhligs/local-ai/actions/runs/48491868772) | 2026-12-10 06:59 | 50 min | `experiment/run-6` | `df8bce1` | revise | 2 3 4 5 | — | success | `experiment/run-7` | stage 2, seeds 2–5, round 1 |
+| [8](https://github.com/EmilOhligs/local-ai/actions/runs/48556333653) | 2026-12-10 13:26 | 16 min | `experiment/run-7` | `eb7bec4` | revise | 2 3 4 5 | — | success | `experiment/run-8` | stage 2, seeds 2–5, round 2 |
 
-Common to runs 1 to 4: runner image `ubuntu24 20261129.29.1`, Python 3.12.16, Ollama 0.40.21, bubblewrap 0.9.0, `ollama==0.6.5`, `pytest==9.2.0`, `ruff==0.17.6`, model `qwen2.5-coder:7b` with blob `sha256-60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463`.
+Common to runs 1 to 8: runner image `ubuntu24 20261129.29.1`, Python 3.12.16, Ollama 0.40.21, bubblewrap 0.9.0, `ollama==0.6.5`, `pytest==9.2.0`, `ruff==0.17.6`, model `qwen2.5-coder:7b` with blob `sha256-60e05f2100071479f596b964f89f510f057ce397ea22f2833a0cfe029bfc2463`.
+
+Reviewer verdicts are committed between the runs on the result branches, one commit per seed and round, each naming the reviewing model (Claude Opus 5.5) in its message. Round 1: 31 REVISE and 19 ACCEPT over five seeds. Round 2: 8 REVISE, 20 ACCEPT and 3 REPLAN. The data from runs 3 to 8 are merged into `main` from `experiment/run-8`.
 
 Dry-run checks (run 1): bwrap started; versions and model digest recorded; test suite 114 passed, 1 skipped. The skipped test is `test_without_sandbox_is_red_and_runs_nothing`, which by design only runs where no sandbox is available; all sandbox escape tests ran under bwrap and passed. (The operating note before the run asked for "0 skipped"; that criterion was wrong for this one test.)
 
 ## Results
 
-*Filled in after the run, from `experiment/results.json` only.*
+All numbers from `experiment/results.json` (10 tasks, seeds 1 to 5). Primary metric: share of tasks whose final code passes the hidden tests.
+
+| Condition | Per seed (1, 2, 3, 4, 5) | Mean | SD |
+|---|---|---|---|
+| (a) single attempt | 0.6, 0.4, 0.4, 0.5, 0.4 | 0.46 | 0.089 |
+| (b) machine feedback | 0.6, 0.5, 0.4, 0.5, 0.4 | 0.48 | 0.084 |
+| (c) with reviewer | 0.9, 0.9, 1.0, 0.9, 0.9 | 0.92 | 0.045 |
+
+Secondary: in (b) 0.62 of the tasks pass the visible tests; mean attempts in stage 1: 1.78; median model time per attempt: 71.7 s.
+
+Per task, share of seeds passing the hidden tests:
+
+| Task | (a) | (b) | (c) |
+|---|---|---|---|
+| E01 | 0.4 | 0.4 | 1.0 |
+| E02 | 0.0 | 0.0 | 0.2 |
+| E03 | 0.0 | 0.0 | 1.0 |
+| E04 | 1.0 | 1.0 | 1.0 |
+| E05 | 0.0 | 0.2 | 1.0 |
+| E06 | 1.0 | 1.0 | 1.0 |
+| E07 | 0.8 | 0.8 | 1.0 |
+| E08 | 1.0 | 1.0 | 1.0 |
+| E09 | 0.4 | 0.4 | 1.0 |
+| E10 | 0.0 | 0.0 | 1.0 |
+
+### What the results show
+
+- Machine feedback barely helps: (b) is 2 points above (a). The model rarely fixes a failing test from the error message alone.
+- Visible tests overstate correctness: 62 % pass them in (b), 48 % pass the hidden tests.
+- With the reviewer, nine or ten of ten tasks pass in every seed. E02 (ISIN check) stays the exception: it passed in one seed; in three seeds the reviewer ended with REPLAN.
+
+### What they do not show
+
+- The reviewer's feedback often spelled out most of the fix, for example a complete regular expression for E03. `CLAUDE.md` asks for concrete feedback, so this is by design, but it means (c) measures how well the small model carries out a larger model's fix, not how well it finds one.
+- The reviewer and the hidden tests can disagree. In seeds 1, 2 and 3, three independent reviewers added a test that rejects `GB82WEſT12345698765432` for E01 (`str.upper()` turns `ſ` into `S`, so a non-ASCII letter passes as ASCII). The reference solution has the same gap, the hidden tests do not cover it, and the final E01 code counts as correct under the hidden tests although it fails the reviewer's test. The hidden tests were not changed after the run.
+- Ten small tasks, one model, one temperature; nothing here generalises to larger work.
 
 ## Deviations
 
@@ -127,6 +168,10 @@ Dry-run checks (run 1): bwrap started; versions and model digest recorded; test 
 
 - The hidden tests were written in the same project as the reviewer instructions, by a Claude session. To keep the review blind, the verdicts for seed 1 are written by a fresh Claude session that is told not to open `experiment/hidden/`, `experiment/reference/`, `hidden_workspace/`, `results.json` or `runs.jsonl`, nor the project notes that contain the hidden tests.
 - Known leak: the fresh session was automatically shown a short project note that contained the aggregate stage-1 results (conditions a and b, and the share passing the visible tests) but no test content. This could make the reviewer more sceptical of code that passes the visible tests. It is recorded here rather than corrected, because the note was shown before the reviewer started.
+
+### 5. Condition (c) extended to all five seeds (2026-12-09)
+
+- Pre-registered: (c) on seed 1 only. After seed 1 was complete, the project owner decided to run (c) on seeds 2 to 5 as well, with the same procedure: a fresh, blind reviewer session per seed and round, at most two rounds, one revise run per round. (c) therefore has a mean and standard deviation over five seeds like (a) and (b).
 
 ## Limitations (known before the run)
 

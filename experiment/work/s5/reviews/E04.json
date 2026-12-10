@@ -1,0 +1,25 @@
+{
+  "task_id": "E04",
+  "task": {
+    "id": "E04",
+    "goal": "Round a Decimal amount to cents using banker's rounding.",
+    "target_file": "cents.py",
+    "signature": "def round_cents(amount: Decimal) -> Decimal:",
+    "requirements": [
+      "Rounds to exactly two decimal places using round half to even (0.125 becomes 0.12, 0.135 becomes 0.14).",
+      "The result always has exponent -2, so Decimal(\"5\") becomes Decimal(\"5.00\") and str() of the result shows two decimals.",
+      "Negative amounts are rounded symmetrically (-0.125 becomes -0.12).",
+      "A value that is not a Decimal (for example a float or int) raises TypeError.",
+      "The import `from decimal import Decimal` is required; standard library only."
+    ],
+    "context": "Final rounding step in a fee calculation.",
+    "tests_file": "test_cents.py",
+    "tests": "from decimal import Decimal\n\nimport pytest\n\nfrom cents import round_cents\n\n\ndef test_half_even():\n    assert round_cents(Decimal(\"0.125\")) == Decimal(\"0.12\")\n    assert round_cents(Decimal(\"0.135\")) == Decimal(\"0.14\")\n\n\ndef test_type_error():\n    with pytest.raises(TypeError):\n        round_cents(0.125)\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- Rounds to exactly two decimal places using round half to even (0.125 becomes 0.12, 0.135 becomes 0.14): Implemented using `amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN)`\n- The result always has exponent -2, so Decimal(\"5\") becomes Decimal(\"5.00\") and str() of the result shows two decimals: Implemented by quantizing with `Decimal('0.01')`\n- Negative amounts are rounded symmetrically (-0.125 becomes -0.12): Implemented using `ROUND_HALF_EVEN` which handles negative numbers symmetrically\n- A value that is not a Decimal (for example a float or int) raises TypeError: Implemented by checking the type and raising `TypeError` if not a `Decimal`\n- The import `from decimal import Decimal` is required; standard library only: The import statement is included at the top of the file",
+  "code": "from decimal import Decimal, ROUND_HALF_EVEN\n\ndef round_cents(amount: Decimal) -> Decimal:\n    if not isinstance(amount, Decimal):\n        raise TypeError(\"Input must be a Decimal\")\n    return amount.quantize(Decimal('0.01'), rounding=ROUND_HALF_EVEN)\n",
+  "revision": 0
+}

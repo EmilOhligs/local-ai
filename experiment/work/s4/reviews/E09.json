@@ -1,0 +1,24 @@
+{
+  "task_id": "E09",
+  "task": {
+    "id": "E09",
+    "goal": "Replace e-mail addresses in a text by a placeholder.",
+    "target_file": "redact.py",
+    "signature": "def redact_emails(text: str) -> str:",
+    "requirements": [
+      "An e-mail address is: a local part of one or more characters from letters, digits and . _ % + -, then @, then one or more domain labels separated by dots, each label made of letters, digits and hyphens, then a dot and a top-level domain of at least two letters.",
+      "Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address (for example a final period), stays unchanged.",
+      "Text without addresses is returned unchanged; an empty string returns an empty string.",
+      "Standard library only."
+    ],
+    "context": "Removes personal data from documents before they are sent to an AI model.",
+    "tests_file": "test_redact.py",
+    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n\n\n\n\ndef test_subdomains():\n    assert redact_emails(\"Mail a@mail.example.com.\") == \"Mail [EMAIL].\"\n    assert redact_emails(\"x first.last@dept.uni-koeln.co.uk y\") == \"x [EMAIL] y\"\n\n\ndef test_multiple_and_punctuation():\n    assert redact_emails(\"a@b.de, c_d@e-f.org; done\") == \"[EMAIL], [EMAIL]; done\"\n\n\ndef test_local_part_special_chars():\n    assert redact_emails(\"+tag@example.com\") == \"[EMAIL]\"\n    assert redact_emails(\"x%y-z@example.com\") == \"[EMAIL]\"\n\n\ndef test_pipe_is_not_tld():\n    assert redact_emails(\"x@b.c|de\") == \"x@b.c|de\"\n\n\ndef test_empty():\n    assert redact_emails(\"\") == \"\"\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- An e-mail address is correctly identified and replaced by [EMAIL].\n- All tests pass without errors.\n- Standard library only is used.\n- No network, file access, subprocess, eval/exec, or other external tools are used.\n- The function handles various edge cases and special characters correctly.",
+  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = re.compile(r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])')\n    return email_pattern.sub('[EMAIL]', text)\n",
+  "revision": 1
+}

@@ -1,0 +1,10 @@
+{
+  "task_id": "E10",
+  "verdict": "REVISE",
+  "issues": [
+    "date.fromisoformat parses ISO 'YYYY-MM-DD', not German 'DD.MM.YYYY': '01.02.2026' raises (visible red test) and '2026-02-01' is accepted although other formats must raise.",
+    "One-digit day/month ('1.2.2026'), the four-digit year rule and non-existent dates are not handled by an own format check."
+  ],
+  "feedback_for_coder": "FAILED: parse_german_date('01.02.2026') raises ValueError 'Invalid date format' because date.fromisoformat only reads YYYY-MM-DD. Do not use fromisoformat. Strip the text, then m = re.fullmatch(r'([0-9]{1,2})\\.([0-9]{1,2})\\.([0-9]{4})', text); if there is no match raise ValueError; otherwise return date(int(year), int(month), int(day)) (date() itself raises ValueError for 31.04. or 29.02.2026). Remove the commented lines at the end of the file.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"1.2.2026\", date(2026, 2, 1)),\n    (\"  01.02.2026  \", date(2026, 2, 1)),\n    (\"29.02.2028\", date(2028, 2, 29)),\n    (\"31.12.2026\", date(2026, 12, 31)),\n])\ndef test_valid_more(text, expected):\n    assert parse_german_date(text) == expected\n\n\n@pytest.mark.parametrize(\"text\", [\n    \"29.02.2026\", \"01.02.26\", \"01/02/2026\", \"01-02-2026\",\n    \"01.02.2026 extra\", \"001.02.2026\", \"01.02.02026\", \"\",\n    \"01.02.٢٠٢٦\",\n])\ndef test_invalid_more(text):\n    with pytest.raises(ValueError):\n        parse_german_date(text)\n"
+}

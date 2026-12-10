@@ -1,0 +1,9 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "The input is upper-cased before the ASCII check. str.upper() turns some non-ASCII letters into ASCII ones (U+017F long s becomes 'S', U+0131 dotless i becomes 'I'), so 'GB82WEſT12345698765432' returns True although only ASCII letters and digits are allowed."
+  ],
+  "feedback_for_coder": "FAILED: iban_is_valid('GB82WEſT12345698765432') (U+017F long s instead of 'S') returns True, must be False; the same happens with U+0131 dotless i in 'GB17WEıS12345698765432'. The cause is that .upper() runs before the character check and maps these letters to ASCII. Reject any non-ASCII character before upper-casing (after removing spaces); keep the rest of the logic.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\n    \"GB82WE\\u017fT12345698765432\",  # long s, upper() gives 'S'\n    \"GB17WE\\u0131S12345698765432\",  # dotless i, upper() gives 'I'\n])\ndef test_non_ascii_letters_that_uppercase_to_ascii_are_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+}

@@ -1,0 +1,9 @@
+{
+  "task_id": "E08",
+  "verdict": "ACCEPT",
+  "issues": [
+    "Test gap only: negative gross, rounding half up, too many decimals and net + vat == gross are not tested; the code handles them correctly."
+  ],
+  "feedback_for_coder": "FAILED: none",
+  "new_tests": "\n\ndef test_net_plus_vat_equals_gross():\n    net, vat = split_gross(Decimal(\"10.00\"), Decimal(\"0.19\"))\n    assert (net, vat) == (Decimal(\"8.40\"), Decimal(\"1.60\"))\n    assert net + vat == Decimal(\"10.00\")\n\n\ndef test_negative_gross():\n    assert split_gross(Decimal(\"-119.00\"), Decimal(\"0.19\")) == (Decimal(\"-100.00\"), Decimal(\"-19.00\"))\n\n\ndef test_rounds_half_up():\n    assert split_gross(Decimal(\"0.01\"), Decimal(\"1\")) == (Decimal(\"0.01\"), Decimal(\"0.00\"))\n\n\ndef test_three_decimals_raise():\n    with pytest.raises(ValueError):\n        split_gross(Decimal(\"10.005\"), Decimal(\"0.19\"))\n"
+}

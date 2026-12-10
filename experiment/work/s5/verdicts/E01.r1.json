@@ -1,0 +1,9 @@
+{
+  "task_id": "E01",
+  "verdict": "REVISE",
+  "issues": [
+    "upper() runs before the ASCII check, so non-ASCII letters that upper-case to ASCII slip through: 'GB82weſt12345698765432' (long s) and 'GB82WEﬆ12345698765432' (ligature st) return True, although only ASCII letters and digits are allowed."
+  ],
+  "feedback_for_coder": "FAILED: 'GB82weſt12345698765432' returns True; 'ſ'.upper() is 'S' and 'ﬆ'.upper() is 'ST', so the isascii() check after upper() never sees them. Remove spaces, then return False unless the string is ASCII (s.isascii()) BEFORE calling upper(); keep the rest of the code as it is.",
+  "new_tests": "\n\n@pytest.mark.parametrize(\"iban\", [\"GB82we\\u017ft12345698765432\", \"GB82WE\\ufb0612345698765432\"])\ndef test_non_ascii_letters_that_uppercase_to_ascii(iban):\n    assert iban_is_valid(iban) is False\n"
+}

@@ -39,13 +39,25 @@ The experiment runs on GitHub Actions; see [EXPERIMENT.md](EXPERIMENT.md#setup-g
 
 ## Results
 
-Not run yet. The design is pre-registered in [EXPERIMENT.md](EXPERIMENT.md); every number here will come from `experiment/results.json`.
+Share of the ten tasks whose final code passes the hidden tests, mean ± standard deviation over five seeds, from [`experiment/results.json`](experiment/results.json):
+
+| Condition | Passes hidden tests |
+|---|---|
+| (a) single attempt | 46.0 % ± 8.9 |
+| (b) up to three attempts with machine feedback | 48.0 % ± 8.4 |
+| (c) as (b), plus review by Claude (up to two rounds) | 92.0 % ± 4.5 |
+
+- In condition (b), 62.0 % of the tasks pass the visible tests: the loop reports more green than is actually correct.
+- Machine feedback adds little; reviewer feedback adds a lot. The reviewer's feedback was often close to a full solution, so (c) mostly measures how well the small model carries out a larger model's fix.
+- Median model time per attempt on the CPU runner: 71.7 s.
+
+Design, run log, deviations and limitations: [EXPERIMENT.md](EXPERIMENT.md). Related work: [PRIOR_WORK.md](PRIOR_WORK.md).
 
 ## Limitations
 
 - Ten small single-function tasks; nothing about larger, multi-file work.
 - One local model at one temperature.
-- The reviewer is a model as well and can be wrong; all verdicts stay in the repository.
+- The reviewer is a model as well and can be wrong; all verdicts stay in the repository. Its feedback often contained most of the solution.
 - Run times in the experiment come from a GitHub-hosted CPU runner, not from a machine with a GPU.
 - The sandbox is a process sandbox, not a container or a virtual machine.
 

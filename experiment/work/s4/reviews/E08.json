@@ -1,0 +1,25 @@
+{
+  "task_id": "E08",
+  "task": {
+    "id": "E08",
+    "goal": "Split a gross amount into net amount and VAT.",
+    "target_file": "vat.py",
+    "signature": "def split_gross(gross: Decimal, rate: Decimal) -> tuple[Decimal, Decimal]:",
+    "requirements": [
+      "rate is a fraction (Decimal(\"0.19\") means 19 %). Returns (net, vat).",
+      "net is gross / (1 + rate), rounded to cents with ROUND_HALF_UP; vat is gross - net. So net + vat always equals gross exactly.",
+      "Negative gross amounts (credit notes) are allowed and give negative net and vat.",
+      "gross must have at most two decimal places, otherwise ValueError. rate < 0 raises ValueError.",
+      "The import `from decimal import Decimal` is required; standard library only."
+    ],
+    "context": "Invoice booking: the VAT line must add up to the gross amount.",
+    "tests_file": "test_vat.py",
+    "tests": "from decimal import Decimal\n\nimport pytest\n\nfrom vat import split_gross\n\n\ndef test_standard():\n    assert split_gross(Decimal(\"119.00\"), Decimal(\"0.19\")) == (Decimal(\"100.00\"), Decimal(\"19.00\"))\n\n\ndef test_negative_rate():\n    with pytest.raises(ValueError):\n        split_gross(Decimal(\"10.00\"), Decimal(\"-0.19\"))\n"
+  },
+  "attempts": 1,
+  "machine_result": "green",
+  "last_error": "",
+  "checklist": "- rate is a fraction (Decimal(\"0.19\") means 19 %). Returns (net, vat): Implemented by calculating net and vat based on the given rate.\n- net is gross / (1 + rate), rounded to cents with ROUND_HALF_UP; vat is gross - net. So net + vat always equals gross exactly: Implemented by rounding net to the nearest cent using ROUND_HALF_UP and calculating vat as gross - net.\n- Negative gross amounts (credit notes) are allowed and give negative net and vat: Implemented by handling negative gross amounts correctly.\n- gross must have at most two decimal places, otherwise ValueError: Implemented by raising ValueError if gross has more than two decimal places.\n- rate < 0 raises ValueError: Implemented by raising ValueError if rate is negative.\n- The import `from decimal import Decimal` is required; standard library only: Implemented by importing Decimal from the decimal module.",
+  "code": "from decimal import Decimal, ROUND_HALF_UP\n\ndef split_gross(gross: Decimal, rate: Decimal) -> tuple[Decimal, Decimal]:\n    if rate < 0:\n        raise ValueError(\"Rate must be non-negative\")\n    if gross.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP) != gross:\n        raise ValueError(\"Gross must have at most two decimal places\")\n    \n    net = gross / (1 + rate)\n    net = net.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)\n    vat = gross - net\n    \n    return net, vat\n",
+  "revision": 0
+}
