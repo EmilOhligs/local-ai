@@ -23,7 +23,9 @@ def tracked_files():
 
 
 def text_files():
-    skip = {"experiment/reference", "experiment/hidden", "experiment/tasks"}
+    # experiment/work is raw run data: task copies, model code and verdicts with
+    # synthetic test inputs (umlauts, example addresses) and runner paths.
+    skip = {"experiment/reference", "experiment/hidden", "experiment/tasks", "experiment/work"}
     for path in tracked_files():
         rel = path.relative_to(ROOT).as_posix()
         if rel == "tests/test_publication.py":
@@ -60,7 +62,18 @@ def test_no_private_contact_data_or_local_paths():
 def test_history_has_no_private_email():
     out = subprocess.run(["git", "log", "--format=%ae %ce"], cwd=ROOT, capture_output=True, text=True, check=True)
     emails = set(out.stdout.split())
-    assert all(e.endswith("@users.noreply.github.com") for e in emails), emails
+    allowed = {"noreply@github.com", "noreply@anthropic.com"}
+    assert all(e.endswith("@users.noreply.github.com") or e in allowed for e in emails), emails
+
+
+def test_run_data_has_no_personal_mailbox_or_mac_path():
+    pattern = re.compile(r"@(gmail|googlemail|gmx|web|icloud|outlook|hotmail|yahoo)\.|/Users/\w+", re.IGNORECASE)
+    hits = []
+    for path in tracked_files():
+        rel = path.relative_to(ROOT).as_posix()
+        if rel.startswith("experiment/work/") and path.suffix in TEXT_SUFFIXES:
+            hits += [f"{rel}:{n}" for n, line in enumerate(path.read_text().splitlines(), 1) if pattern.search(line)]
+    assert not hits, hits
 
 
 @pytest.mark.parametrize("name", ["README.md", "EXPERIMENT.md", "PRIOR_WORK.md"])
