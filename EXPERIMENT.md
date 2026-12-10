@@ -1,6 +1,6 @@
 # Experiment: does a checking loop make a small local coding model reliable?
 
-Status: **pre-registered, not yet run.** This file is written before the first run and extended after each stage. Changes after the first run are listed under *Deviations*, never edited in silently.
+Status: **complete** (runs 1 to 8, 2026-12-08 to 2026-12-10). This file was written before the first run and extended after each stage. Changes after the first run are listed under *Deviations*, never edited in silently.
 
 ## Question
 
@@ -52,7 +52,7 @@ Ten tasks, `experiment/tasks/E01.json` to `E10.json`. Each asks for one function
 - Model `qwen2.5-coder:7b` via Ollama, version pinned in the workflow; the model digest is recorded with each run.
 - Temperature 0.15, context 8,192 tokens, as in `runner.py`.
 - Python packages pinned in `requirements.txt` (among them `ruff==0.17.6`), so the rules for "green" cannot change between runs. The machine check lints only the model's file, with the rules named explicitly (`--select E4,E7,E9,F`: syntax errors, undefined names, unused imports and variables; see Deviations); the visible and hidden tests are not linted.
-- Seeds 1 to 5 (Ollama option `seed`). Conditions (a) and (b) use all five seeds. Condition (c) uses seed 1 only, because every review costs a manual reviewer step; this is a limitation, not a result.
+- Seeds 1 to 5 (Ollama option `seed`). Conditions (a) and (b) use all five seeds. Condition (c) uses seed 1 only, because every review costs a manual reviewer step; this is a limitation, not a result. (Extended to all five seeds, see Deviation 5.)
 - Reviewer: Claude, following `prompts/review.md` and `CLAUDE.md`. The model version used is recorded in each verdict commit.
 
 ### Metrics
@@ -158,7 +158,7 @@ Per task, share of seeds passing the hidden tests:
 ### 2. New public repository with a single commit (2026-12-08, before run 1)
 
 - The code was developed in a private repository whose history contained a private e-mail address. Before publication the identical file tree (`git ls-tree` compared, 72 files) was committed as a single commit `cb1047f` to a new public repository; the private repository was renamed and kept private.
-- Consequence for the experiment: none for the code. Public repositories run on GitHub's larger standard runner (4 vCPUs, 16 GB RAM). All counted runs (3 and 4) ran in the public repository, so model times are comparable between them, but not with the original laptop measurement.
+- Consequence for the experiment: none for the code. Public repositories run on GitHub's larger standard runner (4 vCPUs, 16 GB RAM). All counted runs (3 to 8) ran in the public repository, so model times are comparable between them, but not with the original laptop measurement.
 
 ### 3. Stage 1 split into two runs (2026-12-08)
 
@@ -166,8 +166,8 @@ Per task, share of seeds passing the hidden tests:
 
 ### 4. Reviewer set-up for condition (c) (2026-12-09)
 
-- The hidden tests were written in the same project as the reviewer instructions, by a Claude session. To keep the review blind, the verdicts for seed 1 are written by a fresh Claude session that is told not to open `experiment/hidden/`, `experiment/reference/`, `hidden_workspace/`, `results.json` or `runs.jsonl`, nor the project notes that contain the hidden tests.
-- Known leak: the fresh session was automatically shown a short project note that contained the aggregate stage-1 results (conditions a and b, and the share passing the visible tests) but no test content. This could make the reviewer more sceptical of code that passes the visible tests. It is recorded here rather than corrected, because the note was shown before the reviewer started.
+- The hidden tests were written in the same project as the reviewer instructions, by a Claude session. To keep the review blind, the verdicts for each seed and round are written by a fresh Claude session that is told not to open `experiment/hidden/`, `experiment/reference/`, `hidden_workspace/`, `results.json` or `runs.jsonl`, nor the project notes that contain the hidden tests.
+- Known leak: the fresh session was automatically shown a short project note that contained the aggregate stage-1 results (conditions a and b, and the share passing the visible tests) but no test content. This could make the reviewer more sceptical of code that passes the visible tests. It is recorded here rather than corrected, because the note was shown before the reviewer started. It concerns the reviewer sessions for seed 1; the note was cleaned before the sessions for seeds 2 to 5 started.
 
 ### 5. Condition (c) extended to all five seeds (2026-12-09)
 
@@ -177,6 +177,6 @@ Per task, share of seeds passing the hidden tests:
 
 - Ten small single-function tasks. The results say nothing about larger, multi-file work.
 - One model at one temperature.
-- Condition (c) on one seed only.
+- Condition (c) on one seed only. (Extended to all five seeds, see Deviation 5.)
 - The reviewer is a model as well; its verdicts can be wrong. All verdicts are kept in the repository so they can be checked.
 - Run times are from a CPU runner.
