@@ -1,0 +1,11 @@
+{
+  "task_id": "E02",
+  "verdict": "REPLAN",
+  "issues": [
+    "Red after 3 attempts in revision round 1; visible test test_valid['US0378331005'] still fails.",
+    "Round-0 feedback was largely not applied: no Luhn doubling (enumerate index is unused), strip() still turns ' US0378331005' valid, format is checked only via isupper() and length, so '120378331005' or 'US03783310-5' are not rejected by structure.",
+    "Only the letter map was fixed (chr(65..90)); the model is stuck on the Luhn step."
+  ],
+  "feedback_for_coder": "FAILED: test_valid['US0378331005'] returns False. Split the task: (a) a format check without strip: re.fullmatch(r'[A-Z]{2}[A-Z0-9]{9}[0-9]', isin, flags=re.ASCII), else False; (b) a helper that maps letters to int(c, 36) and digits to themselves; (c) a separate Luhn helper: from the right, double every second digit (2nd, 4th, ...), subtract 9 if above 9, sum, valid if sum % 10 == 0.",
+  "new_tests": ""
+}

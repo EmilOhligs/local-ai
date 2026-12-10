@@ -1,0 +1,10 @@
+{
+  "task_id": "E09",
+  "verdict": "REVISE",
+  "issues": [
+    "The leading \\b needs a word character boundary: an address directly after a non-ASCII letter is not redacted at all ('müller@example.com' stays unchanged, personal data leaks).",
+    "A local part starting with punctuation ('.', '+', '-') is only partly replaced: '-anna@example.com' becomes '-[EMAIL]', 'Mail .anna@example.com' becomes 'Mail .[EMAIL]'."
+  ],
+  "feedback_for_coder": "FAILED: redact_emails('müller@example.com') returns the text unchanged and '-anna@example.com' returns '-[EMAIL]'. Remove the leading \\b from the pattern; use r'[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])' so the match starts at the first local-part character. Keep everything else.",
+  "new_tests": "\n\ndef test_local_part_starting_with_punctuation():\n    assert redact_emails(\"-anna@example.com\") == \"[EMAIL]\"\n    assert redact_emails(\"Mail .anna@example.com\") == \"Mail [EMAIL]\"\n\n\ndef test_address_after_non_ascii_letter_is_redacted():\n    assert \"example.com\" not in redact_emails(\"m\\u00fcller@example.com\")\n"
+}
