@@ -2,6 +2,8 @@ import re
 
 def iban_is_valid(iban: str) -> bool:
     iban = iban.replace(" ", "").upper()
+    if not iban.isascii():
+        return False
     if not re.fullmatch(r'[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}', iban):
         return False
     iban = iban[4:] + iban[:4]

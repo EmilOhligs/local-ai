@@ -1,9 +1,16 @@
 import re
-from string import ascii_uppercase, digits
+from string import ascii_uppercase
 
 def iban_is_valid(iban: str) -> bool:
-    # Remove spaces and convert to uppercase
-    iban = iban.replace(" ", "").upper()
+    # Remove spaces
+    iban = iban.replace(" ", "")
+    
+    # Check if all characters are ASCII
+    if not iban.isascii():
+        return False
+    
+    # Convert to uppercase
+    iban = iban.upper()
     
     # Check length
     if not (15 <= len(iban) <= 34):
@@ -17,7 +24,7 @@ def iban_is_valid(iban: str) -> bool:
     def letter_to_digit(char):
         if char in ascii_uppercase:
             return ord(char) - ord('A') + 10
-        elif char in digits:
+        elif char.isdigit():
             return int(char)
         else:
             return None

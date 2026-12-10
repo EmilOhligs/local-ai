@@ -1,5 +1,4 @@
 import re
-import string
 
 def iban_is_valid(iban: str) -> bool:
     iban = iban.replace(" ", "").upper()

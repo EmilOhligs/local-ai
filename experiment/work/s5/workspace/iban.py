@@ -1,9 +1,16 @@
 def iban_is_valid(iban: str) -> bool:
-    # Remove spaces and convert to uppercase
-    iban = iban.replace(" ", "").upper()
+    # Remove spaces
+    iban = iban.replace(" ", "")
+    
+    # Check if the string is ASCII
+    if not iban.isascii():
+        return False
+    
+    # Convert to uppercase
+    iban = iban.upper()
     
     # Check length and ASCII alphanumeric
-    if not (15 <= len(iban) <= 34) or not iban.isascii() or not iban.isalnum():
+    if not (15 <= len(iban) <= 34) or not iban.isalnum():
         return False
     
     # Check country code and check digits

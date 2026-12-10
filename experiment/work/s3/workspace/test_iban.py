@@ -28,3 +28,14 @@ def test_spaces_and_lowercase_accepted(iban):
 ])
 def test_non_ascii_is_invalid_without_raising(iban):
     assert iban_is_valid(iban) is False
+
+
+
+
+@pytest.mark.parametrize("iban", [
+    "GB82WE\u017fT12345698765432",
+    "GB82WE\ufb0612345698765432",
+    "GB82 WE\u017fT 1234 5698 7654 32",
+])
+def test_non_ascii_letters_with_ascii_uppercase_are_invalid(iban):
+    assert iban_is_valid(iban) is False

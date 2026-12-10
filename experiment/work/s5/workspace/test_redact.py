@@ -33,3 +33,14 @@ def test_pipe_is_not_part_of_tld():
 
 def test_no_single_letter_tld():
     assert redact_emails("x@example.c") == "x@example.c"
+
+
+
+
+def test_local_part_starting_with_punctuation():
+    assert redact_emails("-anna@example.com") == "[EMAIL]"
+    assert redact_emails("Mail .anna@example.com") == "Mail [EMAIL]"
+
+
+def test_address_after_non_ascii_letter_is_redacted():
+    assert "example.com" not in redact_emails("m\u00fcller@example.com")

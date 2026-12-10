@@ -39,3 +39,10 @@ def test_invalid_characters_return_false(iban):
 
 def test_too_long():
     assert iban_is_valid("DE89" + "0" * 31) is False
+
+
+
+
+@pytest.mark.parametrize("iban", ["GB82we\u017ft12345698765432", "GB82WE\ufb0612345698765432"])
+def test_non_ascii_letters_that_uppercase_to_ascii(iban):
+    assert iban_is_valid(iban) is False

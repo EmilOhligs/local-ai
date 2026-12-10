@@ -2,8 +2,15 @@ import re
 from string import ascii_uppercase
 
 def iban_is_valid(iban: str) -> bool:
-    # Remove spaces and convert to uppercase
-    iban = iban.replace(" ", "").upper()
+    # Remove spaces
+    iban = iban.replace(" ", "")
+    
+    # Check if all characters are ASCII
+    if not iban.isascii():
+        return False
+    
+    # Convert to uppercase
+    iban = iban.upper()
     
     # Check length
     if not (15 <= len(iban) <= 34):
