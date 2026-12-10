@@ -37,6 +37,23 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 
 The experiment runs on GitHub Actions; see [EXPERIMENT.md](EXPERIMENT.md#setup-github-actions).
 
+## Tasks
+
+The experiment uses ten small, fully specified tasks from finance and legal back-office work, written for it rather than taken from a public benchmark. Each asks for one function in one file; the full task, with requirements and visible tests, is in [`experiment/tasks/`](experiment/tasks/). The last three columns are the conditions described under [Results](#results): the share of the five seeds in which the final code passes the hidden tests, from [`experiment/results.json`](experiment/results.json).
+
+| Task | Function | Goal | (a) | (b) | (c) |
+|---|---|---|---|---|---|
+| [E01](experiment/tasks/E01.json) | `iban_is_valid` | Check whether an IBAN is valid. | 0.4 | 0.4 | 1.0 |
+| [E02](experiment/tasks/E02.json) | `isin_is_valid` | Check whether an ISIN (securities identification number) is valid. | 0.0 | 0.0 | 0.2 |
+| [E03](experiment/tasks/E03.json) | `parse_amount` | Parse an amount written in German notation into a Decimal. | 0.0 | 0.0 | 1.0 |
+| [E04](experiment/tasks/E04.json) | `round_cents` | Round a Decimal amount to cents using banker's rounding. | 1.0 | 1.0 | 1.0 |
+| [E05](experiment/tasks/E05.json) | `add_business_days` | Add a number of business days to a date. | 0.0 | 0.2 | 1.0 |
+| [E06](experiment/tasks/E06.json) | `days_30e_360` | Count days between two dates under the 30E/360 convention. | 1.0 | 1.0 | 1.0 |
+| [E07](experiment/tasks/E07.json) | `monthly_payment` | Compute the monthly payment of an annuity loan. | 0.8 | 0.8 | 1.0 |
+| [E08](experiment/tasks/E08.json) | `split_gross` | Split a gross amount into net amount and VAT. | 1.0 | 1.0 | 1.0 |
+| [E09](experiment/tasks/E09.json) | `redact_emails` | Replace e-mail addresses in a text by a placeholder. | 0.4 | 0.4 | 1.0 |
+| [E10](experiment/tasks/E10.json) | `parse_german_date` | Parse a date written in German notation. | 0.0 | 0.0 | 1.0 |
+
 ## Results
 
 Share of the ten tasks whose final code passes the hidden tests, mean ± standard deviation over five seeds, from [`experiment/results.json`](experiment/results.json):
