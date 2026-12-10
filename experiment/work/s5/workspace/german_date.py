@@ -1,18 +1,13 @@
 from datetime import date
+import re
 
 def parse_german_date(text: str) -> date:
     text = text.strip()
-    try:
-        return date.fromisoformat(date.fromisoformat(text).strftime("%Y-%m-%d"))
-    except ValueError:
+    m = re.fullmatch(r'([0-9]{1,2})\.([0-9]{1,2})\.([0-9]{4})', text)
+    if not m:
         raise ValueError("Invalid date format")
-
-# Tests
-def test_valid():
-    assert parse_german_date("01.02.2026") == date(2026, 2, 1)
-
-def test_invalid():
-    with pytest.raises(ValueError):
-        parse_german_date("2026-02-01")
-    with pytest.raises(ValueError):
-        parse_german_date("31.04.2026")
+    day, month, year = map(int, m.groups())
+    try:
+        return date(year, month, day)
+    except ValueError:
+        raise ValueError("Invalid date")

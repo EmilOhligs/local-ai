@@ -1,4 +1,5 @@
 from decimal import Decimal
+import re
 
 def parse_amount(text: str) -> Decimal:
     text = text.strip()
@@ -8,15 +9,10 @@ def parse_amount(text: str) -> Decimal:
     if text.endswith(" €"):
         text = text[:-2]
     
-    if not text.replace('.', '', 1).replace(',', '', 1).isdigit():
+    if not re.fullmatch(r'-?(?:[0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)(?:,[0-9]{2})?', text):
         raise ValueError("Invalid characters in the amount")
     
-    if ',' in text:
-        integer_part, decimal_part = text.split(',')
-        if len(decimal_part) != 2:
-            raise ValueError("Decimal part must have exactly two digits")
-    else:
-        integer_part, decimal_part = text, '00'
+    integer_part, decimal_part = text.split(',') if ',' in text else (text, '00')
     
     if '.' in integer_part:
         parts = integer_part.split('.')

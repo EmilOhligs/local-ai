@@ -1,1 +1,3 @@
 Attempt 1: green in 55.8 s
+Attempt 1: red in 94.8 s: F401 [*] `string` imported but unused
+Attempt 2: green in 67.2 s

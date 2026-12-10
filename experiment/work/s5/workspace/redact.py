@@ -1,5 +1,5 @@
 import re
 
 def redact_emails(text: str) -> str:
-    email_pattern = r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Z|a-z]{2,}\b'
+    email_pattern = r'\b[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?![A-Za-z0-9-])'
     return re.sub(email_pattern, '[EMAIL]', text)

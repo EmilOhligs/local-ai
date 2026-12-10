@@ -13,12 +13,12 @@
     ],
     "context": "Removes personal data from documents before they are sent to an AI model.",
     "tests_file": "test_redact.py",
-    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n"
+    "tests": "from redact import redact_emails\n\n\ndef test_single():\n    assert redact_emails(\"Contact anna@example.com today\") == \"Contact [EMAIL] today\"\n\n\ndef test_none():\n    assert redact_emails(\"No address here\") == \"No address here\"\n\n\n\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"text, expected\", [\n    (\"\", \"\"),\n    (\"Mail anna@example.com.\", \"Mail [EMAIL].\"),\n    (\"a.b_c%d+e-f@mail.sub-domain.example.org\", \"[EMAIL]\"),\n    (\"+anna@example.com\", \"[EMAIL]\"),\n    (\"anna@example.com, bob@test.de\", \"[EMAIL], [EMAIL]\"),\n    (\"anna@example..com\", \"anna@example..com\"),\n    (\"anna@example.c|om\", \"anna@example.c|om\"),\n    (\"anna@example.c\", \"anna@example.c\"),\n])\ndef test_definition(text, expected):\n    assert redact_emails(text) == expected\n"
   },
   "attempts": 1,
   "machine_result": "green",
   "last_error": "",
-  "checklist": "- An e-mail address is correctly identified and replaced: The regex pattern is used to match e-mail addresses.\n- Each address is replaced by exactly [EMAIL]: The replacement string is consistent.\n- All other text, including punctuation directly after an address, stays unchanged: The regex pattern ensures that only the e-mail addresses are replaced.\n- Text without addresses is returned unchanged: The function handles input without e-mail addresses correctly.\n- An empty string returns an empty string: The function handles empty input correctly.\n- Standard library only: The solution uses only standard library modules.",
-  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = re.compile(r'\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Z|a-z]{2,}\\b')\n    return email_pattern.sub('[EMAIL]', text)\n",
-  "revision": 0
+  "checklist": "- An e-mail address is correctly identified using a regular expression that matches the specified pattern.\n- Each address is replaced by exactly [EMAIL]; all other text, including punctuation directly after an address, stays unchanged.\n- Text without addresses is returned unchanged; an empty string returns an empty string.\n- Standard library only.",
+  "code": "import re\n\ndef redact_emails(text: str) -> str:\n    email_pattern = re.compile(r'(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]+@(?:[A-Za-z0-9-]+\\.)+[A-Za-z]{2,}')\n    return email_pattern.sub('[EMAIL]', text)\n",
+  "revision": 1
 }

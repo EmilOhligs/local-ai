@@ -1,1 +1,3 @@
 Attempt 1: green in 115.7 s
+Attempt 1: red in 97.8 s: F401 [*] `string.digits` imported but unused
+Attempt 2: green in 97.9 s

@@ -12,5 +12,5 @@
   ],
   "context": "Used to validate payment details before they are stored.",
   "tests_file": "test_iban.py",
-  "tests": "import pytest\n\nfrom iban import iban_is_valid\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013000\", \"GB82WEST12345698765432\"])\ndef test_valid(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013001\", \"\", \"DE89\"])\ndef test_invalid(iban):\n    assert iban_is_valid(iban) is False\n"
+  "tests": "import pytest\n\nfrom iban import iban_is_valid\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013000\", \"GB82WEST12345698765432\"])\ndef test_valid(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\"DE89370400440532013001\", \"\", \"DE89\"])\ndef test_invalid(iban):\n    assert iban_is_valid(iban) is False\n\n\n\n\n@pytest.mark.parametrize(\"iban\", [\"de89 3704 0044 0532 0130 00\", \"GB82 WEST 1234 5698 7654 32\"])\ndef test_spaces_and_lowercase_accepted(iban):\n    assert iban_is_valid(iban) is True\n\n\n@pytest.mark.parametrize(\"iban\", [\n    \"DE89\\u00c970400440532013000\",\n    \"DE89\\u00b270400440532013000\",\n    \"\\u00c4\\u00d689370400440532013000\",\n    \"DE8937040044053201300\\u0660\",\n])\ndef test_non_ascii_is_invalid_without_raising(iban):\n    assert iban_is_valid(iban) is False\n"
 }

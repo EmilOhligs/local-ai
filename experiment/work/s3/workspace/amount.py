@@ -1,28 +1,17 @@
 from decimal import Decimal
+import re
 
 def parse_amount(text: str) -> Decimal:
     text = text.strip()
     if not text:
         raise ValueError("Invalid input: empty string")
 
-    if text.endswith(" €"):
-        text = text[:-2]
+    match = re.fullmatch(r'(-?)([0-9]{1,3}(?:\.[0-9]{3})+|[0-9]+)(?:,([0-9]{2}))?(?: €)?', text)
+    if not match:
+        raise ValueError("Invalid input")
 
-    if "," not in text:
-        if "." in text:
-            raise ValueError("Invalid input: dot as decimal separator")
-        return Decimal(text)
+    sign, integer_part, decimal_part = match.groups()
+    if decimal_part is None:
+        decimal_part = "00"
 
-    integer_part, decimal_part = text.split(",", 1)
-    if len(decimal_part) != 2:
-        raise ValueError("Invalid input: decimal part must have exactly two digits")
-
-    if "." in integer_part:
-        if len(integer_part.split(".")) != 2:
-            raise ValueError("Invalid input: wrong grouping")
-        integer_part = integer_part.replace(".", "")
-
-    if not integer_part.isdigit():
-        raise ValueError("Invalid input: non-digit characters in integer part")
-
-    return Decimal(f"{integer_part}.{decimal_part}")
+    return Decimal(f"{sign}{integer_part.replace('.', '')}.{decimal_part}")

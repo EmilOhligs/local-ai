@@ -1,16 +1,13 @@
 from datetime import date
+import re
 
 def parse_german_date(text: str) -> date:
     text = text.strip()
-    try:
-        return date.fromisoformat(text)
-    except ValueError:
-        pass
-    
-    try:
-        return date.fromisoformat(f"{text[:2]}.{text[3:5]}.{text[6:]}")
-    except ValueError:
+    m = re.fullmatch(r'([0-9]{1,2})\.([0-9]{1,2})\.([0-9]{4})', text)
+    if m is None:
         raise ValueError("Invalid date format")
-
-test_valid()
-test_invalid()
+    day, month, year = map(int, m.groups())
+    try:
+        return date(year, month, day)
+    except ValueError:
+        raise ValueError("Invalid date")
