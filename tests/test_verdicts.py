@@ -209,6 +209,18 @@ def test_run_task_with_feedback_and_revision(base, monkeypatch):
     assert TASK["goal"] in seen[0]
 
 
+def test_new_run_puts_task_back_in_review(base, monkeypatch):
+    monkeypatch.setattr(runner, "check", lambda code, task, workspace: ("red", "x"))
+    write_review(base)
+    write_verdict(base, "ACCEPT")
+    old = (base / "verdicts" / "T01.json").read_text()
+
+    runner.run_task("T01", model=lambda messages: "", base=base)
+
+    assert runner.status("T01", base=base) == "in review"
+    assert (base / "verdicts" / "T01.old1.json").read_text() == old
+
+
 # CLI
 
 
