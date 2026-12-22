@@ -143,7 +143,8 @@ Per task, share of seeds passing the hidden tests:
 ### What they do not show
 
 - The reviewer's feedback often spelled out most of the fix, for example a complete regular expression for E03. `CLAUDE.md` asks for concrete feedback, so this is by design, but it means (c) measures how well the small model carries out a larger model's fix, not how well it finds one.
-- The reviewer and the hidden tests can disagree. In seeds 1, 2 and 3, three independent reviewers added a test that rejects `GB82WEſT12345698765432` for E01 (`str.upper()` turns `ſ` into `S`, so a non-ASCII letter passes as ASCII). The reference solution has the same gap, the hidden tests do not cover it, and the final E01 code counts as correct under the hidden tests although it fails the reviewer's test. The hidden tests were not changed after the run.
+- The reviewer and the hidden tests can disagree. In round 2, the reviewer sessions of all five seeds independently found the same gap in E01: `str.upper()` turns `ſ` into `S`, so a non-ASCII letter passes as ASCII (`GB82WEſT12345698765432`; seed 5 used a lowercase variant). In seeds 4 and 5 the model fixed it. In seeds 1, 2 and 3 the final code still accepts the input and ends red on the visible tests plus the reviewer's tests, but passes the hidden tests, which do not cover the case, and so counts as correct. The reference solution has the same gap. The hidden tests were not changed after the run.
+- The code from the last revision was not reviewed again. The eight tasks sent back in round 2 were scored by the hidden tests only.
 - Ten small tasks, one model, one temperature; nothing here generalises to larger work.
 
 ## Deviations
