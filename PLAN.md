@@ -72,6 +72,8 @@ The **status** of a task is derived only from the files present:
 | verdict REVISE, new run not started | revise |
 | verdict REPLAN | replan |
 
+A new run moves an existing verdict to `verdicts/T01.old1.json` (then `old2`, …), so the task is back in review.
+
 ## Steps
 
 Every code step starts with a red test (tdd-guard). No test calls the real Ollama; the model call is replaced. The real model only comes in step 9.

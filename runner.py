@@ -238,7 +238,20 @@ def run_task(
     }
     path = base / "reviews" / f"{task_id}.json"
     path.write_text(json.dumps(review, indent=2, ensure_ascii=False))
+    archive_verdict(task_id, base)
     return review
+
+
+def archive_verdict(task_id: str, base: Path) -> None:
+    """Move a verdict on earlier code aside, so that the new run counts as unreviewed."""
+    folder = base / "verdicts"
+    verdict = folder / f"{task_id}.json"
+    if not verdict.exists():
+        return
+    number = 1
+    while (archived := folder / f"{task_id}.old{number}.json").exists():
+        number += 1
+    verdict.rename(archived)
 
 
 def status(task_id: str, base: Path = ROOT) -> str:
