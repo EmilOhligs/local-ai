@@ -4,31 +4,31 @@ A small local coding model writes the code, a larger model plans and reviews it.
 
 ## How it works
 
-Each task goes through two checking stages in a row. Stage 1 is automatic; stage 2 is a review by Claude that can send the task back into stage 1.
+Each task goes through two checks in a row: an automatic machine check, then a review by Claude that can send the task back to the local model and through the machine check again.
 
 ```
 Claude (planner) writes tasks/T01.json
         │
         ▼
-Stage 1: machine check, runner.py, up to 3 attempts
+Machine check: runner.py, up to 3 attempts
   qwen2.5-coder:7b writes the code ──▶ answer format · ruff · pytest (sandbox)
         ▲                                        │
         └──────── red: "FAILED: <error>" ────────┘
         │
         │ green, or red after 3 attempts
         ▼
-reviews/T01.json ──▶ Stage 2: Claude (reviewer) ──▶ verdicts/T01.json
+reviews/T01.json ──▶ Review: Claude (reviewer) ──▶ verdicts/T01.json
                                                      │
         ┌────────────────────────────────────────────┤
         │                                            │
      REVISE: feedback + new tests            ACCEPT: done
-     back to stage 1 (max. 2 times)          REPLAN: task is rewritten
+     back to the model (max. 2 times)        REPLAN: task is rewritten
 ```
 
-- **Stage 1, machine check.** `runner.py` sends the task to the local model, parses its answer and runs the checks in a sandbox. The local model does not judge its own code: a script does. A failure goes back to the model as `FAILED: <error>`, up to three attempts. Then the result goes to review, green or red.
-- **Stage 2, review.** Claude reads the review file (task, code, last error, attempts) and decides. `REVISE` sends concrete feedback and new tests back to the model; the revised code runs through stage 1 again, with up to three new attempts, and is reviewed again. A task gets at most two `REVISE` rounds.
+- **Machine check.** `runner.py` sends the task to the local model, parses its answer and runs the checks in a sandbox. The local model does not judge its own code: a script does. A failure goes back to the model as `FAILED: <error>`, up to three attempts. Then the result goes to review, green or red.
+- **Review.** Claude reads the review file (task, code, last error, attempts) and decides. `REVISE` sends concrete feedback and new tests back to the model; the revised code goes through the machine check again, with up to three new attempts, and is reviewed again. A task gets at most two `REVISE` rounds.
 - **Files are the interface.** Tasks, reviews and verdicts are JSON files; there is no API key and no server between the two models. Contracts and status rules are in [PLAN.md](PLAN.md), the reviewer's instructions in [CLAUDE.md](CLAUDE.md) and [prompts/review.md](prompts/review.md).
-- **The experiment compares the stages.** Condition (a) is the first attempt of stage 1, condition (b) is stage 1 alone, condition (c) is stage 1 plus stage 2; see [Results](#results).
+- **The experiment measures what each check adds.** Condition (a) is the first attempt only, condition (b) is the machine check with up to three attempts, condition (c) is the machine check plus the review; see [Results](#results). In [EXPERIMENT.md](EXPERIMENT.md) and the workflow, "stage" means something else: a phase of the experiment (`machine` or `revise`).
 - **The model's code is sandboxed.** No network, writes only to the workspace and the temp folder, the home folder hidden except the project: `sandbox-exec` with [sandbox.sb](sandbox.sb) on macOS, `bwrap` (bubblewrap) on Linux.
 - **A Streamlit UI** (`app.py`) shows tasks, logs, reviews and verdicts, and offers a plain chat with the local model.
 
@@ -36,10 +36,17 @@ reviews/T01.json ──▶ Stage 2: Claude (reviewer) ──▶ verdicts/T01.jso
 
 Requirements: Python 3.11 or newer, [Ollama](https://ollama.com), and `sandbox-exec` (macOS) or `bwrap` (Linux).
 
+Start the Ollama server in its own terminal and leave it running (skip this if the Ollama app is already running):
+
+```bash
+OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+Then, in a second terminal, from the project folder:
+
 ```bash
 ollama pull qwen2.5-coder:7b
-OLLAMA_NO_CLOUD=1 ollama serve
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
 .venv/bin/python runner.py run T00
 .venv/bin/python runner.py status

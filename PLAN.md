@@ -7,7 +7,7 @@ Claude plans and reviews, a local model (Ollama) writes the code. A Streamlit UI
 ```
 Claude (planner) ──tasks/T01.json──▶ runner.py ──▶ Ollama (qwen2.5-coder:7b)
                                        │
-                         Stage 1: machine (free)
+                         Machine check (free)
                          format · ruff · pytest, up to 3 attempts
                                        │
                          reviews/T01.json ──▶ Claude (reviewer)
@@ -23,7 +23,7 @@ The UI (`app.py`) reads and writes the same folders. The folders are the databas
 - **Coder model:** `qwen2.5-coder:7b`, temperature 0.15, `num_ctx` 8192.
 - **Coder output format:** delimiters `<<<FILE path>>> … <<<END>>>`, no JSON for code.
 - **Only Claude writes tests.** The local model never changes tests.
-- **Two-stage check:** machine first; Claude only sees green code or red three times.
+- **Two checks:** machine first; Claude only sees green code or red three times.
 - **At most 2 REVISE rounds** per task, then ACCEPT or REPLAN.
 - **Every error from a review becomes a test** (`new_tests` in the verdict).
 - **Handover to Claude through files**, no API: directly in Claude Code, in the desktop app via the copy button.
