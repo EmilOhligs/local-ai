@@ -36,10 +36,17 @@ reviews/T01.json ──▶ Review: Claude (reviewer) ──▶ verdicts/T01.json
 
 Requirements: Python 3.11 or newer, [Ollama](https://ollama.com), and `sandbox-exec` (macOS) or `bwrap` (Linux).
 
+Start the Ollama server in its own terminal and leave it running (skip this if the Ollama app is already running):
+
+```bash
+OLLAMA_NO_CLOUD=1 ollama serve
+```
+
+Then, in a second terminal, from the project folder:
+
 ```bash
 ollama pull qwen2.5-coder:7b
-OLLAMA_NO_CLOUD=1 ollama serve
-python -m venv .venv && .venv/bin/pip install -r requirements.txt
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m pytest
 .venv/bin/python runner.py run T00
 .venv/bin/python runner.py status
